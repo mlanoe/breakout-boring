@@ -347,36 +347,32 @@ pub def load_collision_sound(mut Commands commands, AssetServer asset_server):
     commands.insert_resource(CollisionSound(handle = handle))
 
 @schedule(Startup)
-pub def spawn_paddle(mut Commands commands):
-    let paddle_y = BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR
-    commands.spawn((
-        Sprite.from_color(PADDLE_COLOR, Vec2.ONE),
-        Transform(translation = [0.0, paddle_y, 0.0], scale = PADDLE_SIZE.extend(1.0), _),
-        Paddle(),
-        Collider()))
+let paddle = Entity(
+    Sprite.from_color(PADDLE_COLOR, Vec2.ONE),
+    Transform(translation = [0.0, BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR, 0.0], scale = PADDLE_SIZE.extend(1.0), _),
+    Paddle(),
+    Collider())
 
 # `Mesh2d(...)`/`MeshMaterial2d(...)` — plain external tuple structs with no
 # `::new()` — used to emit the invalid `Mesh2d::new(...)` (task_306c80f5).
 # Fixed on `main` now (confirmed with a real `cargo build` against bevy),
 # the literal call form below is what unblocked this system entirely.
 @schedule(Startup)
-pub def spawn_ball(mut Commands commands, mut Assets<Mesh> meshes, mut Assets<ColorMaterial> materials):
-    let paddle_y = BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR
-    let resting_y = paddle_y + PADDLE_SIZE.y / 2.0 + BALL_DIAMETER / 2.0
-    let Vec3 start_pos = [0.0, resting_y, 1.0]
-    commands.spawn((
-        Mesh2d(meshes.add(Circle.default())),
-        MeshMaterial2d(materials.add(BALL_COLOR)),
-        Transform.from_translation(start_pos).with_scale(Vec2.splat(BALL_DIAMETER).extend(1.0)),
-        Ball(),
-        Velocity(x = 0.0, y = 0.0)))
+let ball = Entity(
+    Mesh2d(Asset.add(Circle.default())),
+    MeshMaterial2d(Asset.add(BALL_COLOR)),
+    Transform.from_xyz(0.0, BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR + PADDLE_SIZE.y / 2.0 + BALL_DIAMETER / 2.0, 1.0).with_scale(Vec2.splat(BALL_DIAMETER).extend(1.0)),
+    Ball(),
+    Velocity(x = 0.0, y = 0.0))
 
 @schedule(Startup)
-pub def spawn_walls(mut Commands commands):
-    commands.spawn(wall_bundle(WallLocation.Left))
-    commands.spawn(wall_bundle(WallLocation.Right))
-    commands.spawn(wall_bundle(WallLocation.Bottom))
-    commands.spawn(wall_bundle(WallLocation.Top))
+let left_wall = Entity(wall_bundle(WallLocation.Left))
+@schedule(Startup)
+let right_wall = Entity(wall_bundle(WallLocation.Right))
+@schedule(Startup)
+let bottom_wall = Entity(wall_bundle(WallLocation.Bottom))
+@schedule(Startup)
+let top_wall = Entity(wall_bundle(WallLocation.Top))
 
 @schedule(Startup)
 pub def spawn_bricks(mut Commands commands):
@@ -507,21 +503,13 @@ let SCORE_COLOR = Color.srgb(1.0, 0.5, 0.5)
 # support that continuation shape, unlike Python's implicit parenthesized
 # line continuation.
 @schedule(Startup)
-pub def spawn_scoreboard_ui(mut Commands commands):
-    mut root = commands.spawn((
-        Text.new("Score: "),
-        TextFont(font_size = SCOREBOARD_FONT_SIZE, _),
-        TextColor(TEXT_COLOR),
-        ScoreboardUi(),
-        Node(position_type = PositionType.Absolute, top = SCOREBOARD_TEXT_PADDING, left = SCOREBOARD_TEXT_PADDING, _)))
-    # `drop(...)` around the closure's only expression is load-bearing, not
-    # decorative: `parent.spawn(...)` returns `EntityCommands`, but
-    # `.with_children(...)`'s closure must return `()` — a bare
-    # single-expression closure body here would fail to compile
-    # (`expected (), found EntityCommands`, confirmed with a real
-    # `cargo build`). `drop()` (a builtin, see book.md's Ownership
-    # section) discards the value and evaluates to `()`.
-    root.with_children((parent): drop(parent.spawn((TextSpan.default(), TextFont(font_size = SCOREBOARD_FONT_SIZE, _), TextColor(SCORE_COLOR)))))
+let scoreboard = Entity(
+    Text.new("Score: "),
+    TextFont(font_size = SCOREBOARD_FONT_SIZE, _),
+    TextColor(TEXT_COLOR),
+    ScoreboardUi(),
+    Node(position_type = PositionType.Absolute, top = SCOREBOARD_TEXT_PADDING, left = SCOREBOARD_TEXT_PADDING, _)):
+    Entity(TextSpan.default(), TextFont(font_size = SCOREBOARD_FONT_SIZE, _), TextColor(SCORE_COLOR))
 
 # `single entity where ...` fetches the score root entity directly.
 # `writer.text(...).pointee = ...` writes through the `Mut<String>`-

@@ -22,11 +22,8 @@ name = "breakout-boring"
 path = "src/boring_gen.rs"
 
 [dependencies]
-# Full default features (window, render, audio, input, text/UI) — unlike
-# bevy-boring's headless PoC, this is a real visual game: sprites, sound,
-# keyboard. Confirmed compiling clean against 0.19 with default features
-# in a throwaway check before committing to this design.
-bevy = "0.19"
+winit = "0.28"
+softbuffer = "0.3"
 
 # Optimize dependencies (including Bevy) in dev mode for smooth 60fps performance:
 [profile.dev.package."*"]

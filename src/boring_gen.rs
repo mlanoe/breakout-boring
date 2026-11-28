@@ -10,15 +10,6 @@ use std::sync::Arc;
 use std::sync::{Mutex, RwLock};
 use std::f64::consts::{PI, E, TAU};
 use std::time::Duration;
-use bevy::prelude::*;
-use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-use bevy::asset::RenderAssetUsages;
-use bevy::audio::Volume;
-use bevy::input::keyboard::KeyboardInput;
-use bevy::input::ButtonState;
-use bevy::sprite::Anchor;
-pub type Camera2D = Camera2d;
-pub type Camera3D = Camera3d;
 
 trait BoringArrayIndex {
     type Item: Clone;
@@ -320,6 +311,7 @@ impl std::fmt::Display for KernelError {
 }
 impl std::error::Error for KernelError {}
 
+
 pub const LEFT_WALL: f32 = (-450.0);
 
 pub const RIGHT_WALL: f32 = 450.0;
@@ -364,7 +356,7 @@ const WALL_COLOR: Color = Color::srgb(0.8, 0.8, 0.8);
 
 const BACKGROUND_COLOR: Color = Color::srgb(0.9, 0.9, 0.9);
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Component, Copy, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Copy)]
 pub struct Paddle {
 }
 
@@ -377,7 +369,10 @@ impl std::fmt::Display for Paddle {
 impl Paddle {
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Component, Copy, Default)]
+impl Component for Paddle {}
+impl BoringAnyCast for Paddle { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Copy)]
 pub struct Ball {
 }
 
@@ -390,7 +385,10 @@ impl std::fmt::Display for Ball {
 impl Ball {
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Component, Copy, Default)]
+impl Component for Ball {}
+impl BoringAnyCast for Ball { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Copy)]
 pub struct Brick {
 }
 
@@ -403,7 +401,10 @@ impl std::fmt::Display for Brick {
 impl Brick {
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Component, Copy, Default)]
+impl Component for Brick {}
+impl BoringAnyCast for Brick { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Copy)]
 pub struct Collider {
 }
 
@@ -416,8 +417,10 @@ impl std::fmt::Display for Collider {
 impl Collider {
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Component, Copy, Default)]
-#[require(Sprite, Transform, Collider)]
+impl Component for Collider {}
+impl BoringAnyCast for Collider { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Copy)]
 pub struct Wall {
 }
 
@@ -430,7 +433,10 @@ impl std::fmt::Display for Wall {
 impl Wall {
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Component, Copy, Default)]
+impl Component for Wall {}
+impl BoringAnyCast for Wall { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Copy)]
 pub struct ScoreboardUi {
 }
 
@@ -443,7 +449,10 @@ impl std::fmt::Display for ScoreboardUi {
 impl ScoreboardUi {
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Event)]
+impl Component for ScoreboardUi {}
+impl BoringAnyCast for ScoreboardUi { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct BallCollided {
 }
 
@@ -456,7 +465,10 @@ impl std::fmt::Display for BallCollided {
 impl BallCollided {
 }
 
-#[derive(Debug, Clone, PartialEq, Component)]
+impl Event for BallCollided {
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct Velocity {
     pub x: f32,
     pub y: f32,
@@ -471,7 +483,10 @@ impl std::fmt::Display for Velocity {
 impl Velocity {
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Resource, Default)]
+impl Component for Velocity {}
+impl BoringAnyCast for Velocity { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct PlayState {
     pub in_play: /* var */ bool,
 }
@@ -491,7 +506,10 @@ impl PlayState {
 
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Resource, Default)]
+impl Resource for PlayState {}
+impl BoringAnyCast for PlayState { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
 pub struct Score {
     pub count: /* var */ isize,
 }
@@ -515,7 +533,10 @@ impl Score {
 
 }
 
-#[derive(Resource, Deref, Debug)]
+impl Resource for Score {}
+impl BoringAnyCast for Score { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+
+#[derive(Clone, Default, Debug)]
 pub struct CollisionSound {
     pub handle: Handle<AudioSource>,
 }
@@ -527,6 +548,13 @@ impl std::fmt::Display for CollisionSound {
 }
 
 impl CollisionSound {
+}
+
+impl Resource for CollisionSound {
+}
+
+impl BoringAnyCast for CollisionSound {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -616,6 +644,10 @@ impl WallLocation {
 
 }
 
+impl Resource for WallLocation {}
+impl BoringAnyCast for WallLocation { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for WallLocation { fn default() -> Self { WallLocation::Left } }
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Collision {
     Left,
@@ -630,6 +662,10 @@ impl std::fmt::Display for Collision {
     }
 }
 
+
+impl Resource for Collision {}
+impl BoringAnyCast for Collision { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for Collision { fn default() -> Self { Collision::Left } }
 
 pub fn move_by_velocity(pos: &Point, v: &Velocity, dt: f32) -> Point {
     Point { x: (pos.x + (v.x * dt)), y: (pos.y + (v.y * dt)) }
@@ -717,46 +753,70 @@ pub fn brick_position(layout: &BrickLayout, row: isize, column: isize, brick_w: 
     Point { x: (layout.offset_x + ((column as f32) * (brick_w + gap))), y: (layout.offset_y + ((row as f32) * (brick_h + gap))) }
 }
 
-pub fn wall_bundle(location: WallLocation) -> (Wall, Sprite, Transform) {
+pub fn wall_bundle(location: &WallLocation) -> (Wall, Sprite, Transform) {
     let pos = location.position();
     let size = location.size();
-    (Wall {}, Sprite::from_color(WALL_COLOR, Vec2::ONE), Transform { translation: Vec3::new((pos.x) as f32, (pos.y) as f32, (0.0) as f32), scale: Vec3::new((size.x) as f32, (size.y) as f32, (1.0) as f32), ..Default::default() })
+    (Wall {}, Sprite::from_color(WALL_COLOR, Vec2::ONE), Transform { translation: Vec3::new((pos.x) as f32, (pos.y) as f32, (0.0) as f32), scale: Vec3::new((size.x) as f32, (size.y) as f32, (1.0) as f32), rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 }, ..Default::default() })
 }
 
-// @schedule(Startup)
-pub fn load_collision_sound(mut commands: Commands, asset_server: Res<AssetServer>) {
-    let handle = asset_server.load("sounds/breakout_collision.ogg");
-    commands.insert_resource(CollisionSound { handle: handle });
+pub fn load_collision_sound(__world: &mut World) {
+    let mut __commands = Commands::new();
+    let asset_server: AssetServer = __world.getResource(Arc::<str>::from("AssetServer")).and_then(|r| r.boring_as_any().downcast_ref::<AssetServer>().cloned()).unwrap_or_default();
+    let handle = asset_server.load(Arc::<str>::from("sounds/breakout_collision.ogg"));
+    __world.insertResource(Arc::<str>::from("CollisionSound"), (Arc::new(CollisionSound { handle: handle }) as Arc<dyn Resource>));
+    __commands.apply(__world);
 }
 
-
-// @schedule(Startup)
-pub fn spawn_paddle(mut commands: Commands) {
-    let paddle_y = (BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR);
-    commands.spawn((Sprite::from_color(PADDLE_COLOR, Vec2::ONE), Transform { translation: Vec3::new((0.0) as f32, (paddle_y) as f32, (0.0) as f32), scale: PADDLE_SIZE.extend(1.0), ..Default::default() }, Paddle {}, Collider {}));
+#[derive(Debug, Clone, PartialEq)]
+pub struct Res_paddle(pub Entity);
+impl Resource for Res_paddle {}
+impl BoringAnyCast for Res_paddle { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for Res_paddle {
+    fn default() -> Self { Res_paddle(Entity::default()) }
 }
 
-
-// @schedule(Startup)
-pub fn spawn_ball(mut commands: Commands, mut meshes: ResMut<Assets<Mesh>>, mut materials: ResMut<Assets<ColorMaterial>>) {
-    let paddle_y = (BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR);
-    let resting_y = ((paddle_y + (PADDLE_SIZE.y / 2.0)) + (BALL_DIAMETER / 2.0));
-    let start_pos: Vec3 = Vec3::new((0.0) as f32, (resting_y) as f32, (1.0) as f32);
-    commands.spawn((Mesh2d(meshes.add(Circle::default())), MeshMaterial2d(materials.add(BALL_COLOR)), Transform::from_translation(start_pos).with_scale(Vec2::splat(BALL_DIAMETER).extend(1.0)), Ball {}, Velocity { x: 0.0, y: 0.0 }));
+#[derive(Debug, Clone, PartialEq)]
+pub struct Res_ball(pub Entity);
+impl Resource for Res_ball {}
+impl BoringAnyCast for Res_ball { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for Res_ball {
+    fn default() -> Self { Res_ball(Entity::default()) }
 }
 
-
-// @schedule(Startup)
-pub fn spawn_walls(mut commands: Commands) {
-    commands.spawn(wall_bundle(WallLocation::Left.clone()));
-    commands.spawn(wall_bundle(WallLocation::Right.clone()));
-    commands.spawn(wall_bundle(WallLocation::Bottom.clone()));
-    commands.spawn(wall_bundle(WallLocation::Top.clone()));
+#[derive(Debug, Clone, PartialEq)]
+pub struct Res_left_wall(pub Entity);
+impl Resource for Res_left_wall {}
+impl BoringAnyCast for Res_left_wall { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for Res_left_wall {
+    fn default() -> Self { Res_left_wall(Entity::default()) }
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct Res_right_wall(pub Entity);
+impl Resource for Res_right_wall {}
+impl BoringAnyCast for Res_right_wall { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for Res_right_wall {
+    fn default() -> Self { Res_right_wall(Entity::default()) }
+}
 
-// @schedule(Startup)
-pub fn spawn_bricks(mut commands: Commands) {
+#[derive(Debug, Clone, PartialEq)]
+pub struct Res_bottom_wall(pub Entity);
+impl Resource for Res_bottom_wall {}
+impl BoringAnyCast for Res_bottom_wall { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for Res_bottom_wall {
+    fn default() -> Self { Res_bottom_wall(Entity::default()) }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Res_top_wall(pub Entity);
+impl Resource for Res_top_wall {}
+impl BoringAnyCast for Res_top_wall { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for Res_top_wall {
+    fn default() -> Self { Res_top_wall(Entity::default()) }
+}
+
+pub fn spawn_bricks(__world: &mut World) {
+    let mut __commands = Commands::new();
     let paddle_y = (BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR);
     let total_width_of_bricks = ((RIGHT_WALL - LEFT_WALL) - (2.0 * GAP_BETWEEN_BRICKS_AND_SIDES));
     let bottom_edge_of_bricks = (paddle_y + GAP_BETWEEN_PADDLE_AND_BRICKS);
@@ -765,27 +825,35 @@ pub fn spawn_bricks(mut commands: Commands) {
     for row in (0..layout.n_rows) {
         for column in (0..layout.n_columns) {
             let pos = brick_position(&layout, row, column, BRICK_SIZE.x.clone(), BRICK_SIZE.y.clone(), GAP_BETWEEN_BRICKS.clone());
-            commands.spawn((Sprite { color: BRICK_COLOR, ..Default::default() }, Transform { translation: Vec3::new((pos.x) as f32, (pos.y) as f32, (0.0) as f32), scale: Vec3::new((BRICK_SIZE.x) as f32, (BRICK_SIZE.y) as f32, (1.0) as f32), ..Default::default() }, Brick {}, Collider {}));
+            { let __e = __world.spawnEmpty(); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(Sprite { color: BRICK_COLOR, custom_size: None, image: Handle::<Image> { id: 0, _phantom: std::marker::PhantomData }, flip_x: false, flip_y: false, ..Default::default() }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(Transform { translation: Vec3::new((pos.x) as f32, (pos.y) as f32, (0.0) as f32), scale: Vec3::new((BRICK_SIZE.x) as f32, (BRICK_SIZE.y) as f32, (1.0) as f32), rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 }, ..Default::default() }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Brick"), (Arc::new(Brick {}) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __e };
         }
     }
+    __commands.apply(__world);
 }
 
-
-// @schedule(FixedUpdate)
-pub fn apply_velocity(mut query: Query<(&mut Transform, &Velocity)>, time: Res<Time>) {
-    for (mut transform, velocity) in &mut query {
+pub fn apply_velocity(__world: &mut World) {
+    let mut __commands = Commands::new();
+    let time: Time = __world.getResource(Arc::<str>::from("Time")).and_then(|r| r.boring_as_any().downcast_ref::<Time>().cloned()).unwrap_or_default();
+    let __entities = __world.queryEntities(&vec![Arc::<str>::from("Transform"), Arc::<str>::from("Velocity")], &vec![]);
+    for __entity in __entities {
+        let mut transform: Transform = __world.getComponent(&__entity, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned()).unwrap();
+        let velocity: Velocity = __world.getComponent(&__entity, Arc::<str>::from("Velocity")).and_then(|c| c.boring_as_any().downcast_ref::<Velocity>().cloned()).unwrap();
         let dt = ((time.delta_secs() as f64) as f32);
         let next = move_by_velocity(&Point { x: transform.translation.x, y: transform.translation.y }, &velocity, dt.clone());
         transform.translation.x = next.x;
         transform.translation.y = next.y;
+        __world.insertComponent(&__entity, Arc::<str>::from("Transform"), (Arc::new(transform) as Arc<dyn Component>));
     }
+    __commands.apply(__world);
 }
 
-
-// @schedule(FixedUpdate)
-// @after(apply_velocity)
-pub fn move_paddle(mut query: Query<&mut Transform, With<Paddle>>, time: Res<Time>, input: Res<ButtonInput<KeyCode>>) {
-    for mut transform in &mut query {
+pub fn move_paddle(__world: &mut World) {
+    let mut __commands = Commands::new();
+    let time: Time = __world.getResource(Arc::<str>::from("Time")).and_then(|r| r.boring_as_any().downcast_ref::<Time>().cloned()).unwrap_or_default();
+    let mut input: ButtonInput<KeyCode> = __world.getResource(Arc::<str>::from("ButtonInput")).and_then(|r| r.boring_as_any().downcast_ref::<ButtonInput<KeyCode>>().cloned()).unwrap_or_default();
+    let __entities = __world.queryEntities(&vec![Arc::<str>::from("Transform"), Arc::<str>::from("Paddle")], &vec![]);
+    for __entity in __entities {
+        let mut transform: Transform = __world.getComponent(&__entity, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned()).unwrap();
         let mut direction = 0.0;
         if input.pressed(KeyCode::ArrowLeft) {
             direction -= 1.0;
@@ -797,15 +865,19 @@ pub fn move_paddle(mut query: Query<&mut Transform, With<Paddle>>, time: Res<Tim
         let right_bound = (((RIGHT_WALL - (WALL_THICKNESS / 2.0)) - (PADDLE_SIZE.x / 2.0)) - PADDLE_PADDING);
         let new_x = clamp_paddle_x(transform.translation.x.clone(), direction, PADDLE_SPEED.clone(), ((time.delta_secs() as f64) as f32), left_bound, right_bound);
         transform.translation.x = new_x.clone();
+        __world.insertComponent(&__entity, Arc::<str>::from("Transform"), (Arc::new(transform) as Arc<dyn Component>));
     }
+    __world.insertResource(Arc::<str>::from("ButtonInput"), Arc::new(input) as Arc<dyn Resource>);
+    __commands.apply(__world);
 }
 
-
-// @schedule(FixedUpdate)
-// @after(move_paddle)
-pub fn update_ball(paddle_single: Single<&Transform, (With<Paddle>, Without<Ball>)>, mut ball_single: Single<(&mut Transform, &mut Velocity), With<Ball>>, mut play_state: ResMut<PlayState>, input: Res<ButtonInput<KeyCode>>) {
-    let mut paddle = paddle_single.into_inner();
-    let mut ball = ball_single.into_inner();
+pub fn update_ball(__world: &mut World) {
+    let mut __commands = Commands::new();
+    let mut input: ButtonInput<KeyCode> = __world.getResource(Arc::<str>::from("ButtonInput")).and_then(|r| r.boring_as_any().downcast_ref::<ButtonInput<KeyCode>>().cloned()).unwrap_or_default();
+    let mut play_state: PlayState = __world.getResource(Arc::<str>::from("PlayState")).and_then(|r| r.boring_as_any().downcast_ref::<PlayState>().cloned()).unwrap_or_default();
+    let mut paddle = { let __es = __world.queryEntities(&vec![Arc::<str>::from("Transform"), Arc::<str>::from("Paddle")], &vec![Arc::<str>::from("Ball")]); if __es.is_empty() { panic!("query single: no matching entity found"); } if __es.len() > 1 { panic!("query single: expected at most one matching entity, found multiple"); } let __entity = __es.into_iter().next().unwrap(); __world.getComponent(&__entity, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned()).unwrap() };
+    let __wbe_ball = { let __es = __world.queryEntities(&vec![Arc::<str>::from("Transform"), Arc::<str>::from("Velocity"), Arc::<str>::from("Ball")], &vec![]); if __es.is_empty() { panic!("query single: no matching entity found"); } if __es.len() > 1 { panic!("query single: expected at most one matching entity, found multiple"); } __es.into_iter().next().unwrap() };
+    let mut ball = (__world.getComponent(&__wbe_ball, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned()).unwrap(), __world.getComponent(&__wbe_ball, Arc::<str>::from("Velocity")).and_then(|c| c.boring_as_any().downcast_ref::<Velocity>().cloned()).unwrap());
     let paddle_y = (BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR);
     let resting_y = ((paddle_y + (PADDLE_SIZE.y / 2.0)) + (BALL_DIAMETER / 2.0));
     if (!play_state.in_play) {
@@ -829,20 +901,27 @@ pub fn update_ball(paddle_single: Single<&Transform, (With<Paddle>, Without<Ball
             ball.0.translation.y = resting_y;
         }
     }
+    __world.insertComponent(&__wbe_ball, Arc::<str>::from("Transform"), (Arc::new(ball.0.clone()) as Arc<dyn Component>));
+    __world.insertComponent(&__wbe_ball, Arc::<str>::from("Velocity"), (Arc::new(ball.1.clone()) as Arc<dyn Component>));
+    __world.insertResource(Arc::<str>::from("PlayState"), (Arc::new(play_state) as Arc<dyn Resource>));
+    __world.insertResource(Arc::<str>::from("ButtonInput"), Arc::new(input) as Arc<dyn Resource>);
+    __commands.apply(__world);
 }
 
-
-// @schedule(FixedUpdate)
-// @after(update_ball)
-// @specialise_only
-pub fn check_for_collisions(mut ball_single: Single<(&mut Velocity, &Transform), With<Ball>>, collider_query: Query<(Entity, &Transform, Option<&Brick>), With<Collider>>, mut commands: Commands, mut score: ResMut<Score>) {
-    let mut ball = ball_single.into_inner();
-    for (entity, collider_transform, maybe_brick) in &collider_query {
+pub fn check_for_collisions(__world: &mut World) {
+    let mut __commands = Commands::new();
+    let mut score: Score = __world.getResource(Arc::<str>::from("Score")).and_then(|r| r.boring_as_any().downcast_ref::<Score>().cloned()).unwrap_or_default();
+    let __wbe_ball = { let __es = __world.queryEntities(&vec![Arc::<str>::from("Velocity"), Arc::<str>::from("Transform"), Arc::<str>::from("Ball")], &vec![]); if __es.is_empty() { panic!("query single: no matching entity found"); } if __es.len() > 1 { panic!("query single: expected at most one matching entity, found multiple"); } __es.into_iter().next().unwrap() };
+    let mut ball = (__world.getComponent(&__wbe_ball, Arc::<str>::from("Velocity")).and_then(|c| c.boring_as_any().downcast_ref::<Velocity>().cloned()).unwrap(), __world.getComponent(&__wbe_ball, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned()).unwrap());
+    for __entity in __world.queryEntities(&vec![Arc::<str>::from("Transform"), Arc::<str>::from("Collider")], &vec![]) {
+        let entity = __entity.clone();
+        let collider_transform: Transform = __world.getComponent(&__entity, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned()).unwrap();
+        let maybe_brick: Option<Brick> = __world.getComponent(&__entity, Arc::<str>::from("Brick")).and_then(|c| c.boring_as_any().downcast_ref::<Brick>().cloned());
         let maybe_collision = ball_collision(&Point { x: ball.1.translation.x, y: ball.1.translation.y }, (BALL_DIAMETER / 2.0), &Point { x: collider_transform.translation.x, y: collider_transform.translation.y }, &Point { x: (collider_transform.scale.x / 2.0), y: (collider_transform.scale.y / 2.0) });
         if let Some(collision) = maybe_collision {
-            commands.trigger(BallCollided {});
+            __boring_trigger_BallCollided(__world, &BallCollided {});
             if maybe_brick.is_some() {
-                commands.entity(entity).despawn();
+                __commands.despawn(&entity);
                 score.increment();
             }
             let reflected = reflect_velocity(&Velocity { x: ball.0.x, y: ball.0.y }, collision.clone());
@@ -850,13 +929,17 @@ pub fn check_for_collisions(mut ball_single: Single<(&mut Velocity, &Transform),
             ball.0.y = reflected.y;
         }
     }
+    __world.insertComponent(&__wbe_ball, Arc::<str>::from("Velocity"), (Arc::new(ball.0.clone()) as Arc<dyn Component>));
+    __world.insertResource(Arc::<str>::from("Score"), (Arc::new(score) as Arc<dyn Resource>));
+    __commands.apply(__world);
 }
 
-
-pub fn play_collision_sound(collided: On<BallCollided>, mut commands: Commands, sound: Res<CollisionSound>) {
-    commands.spawn(AudioPlayer::new(sound.clone()));
+pub fn play_collision_sound(__world: &mut World, collided: &On<BallCollided>) {
+    let mut __commands = Commands::new();
+    let sound: CollisionSound = __world.getResource(Arc::<str>::from("CollisionSound")).and_then(|r| r.boring_as_any().downcast_ref::<CollisionSound>().cloned()).unwrap_or_default();
+    { let __e = __world.spawnEmpty(); __world.insertComponent(&__e, Arc::<str>::from("AudioPlayer"), (Arc::new(AudioPlayer { source: sound.handle.clone() }) as Arc<dyn Component>)); __e };
+    __commands.apply(__world);
 }
-
 
 const SCOREBOARD_FONT_SIZE: FontSize = FontSize::Px(33.0);
 
@@ -866,21 +949,25 @@ const TEXT_COLOR: Color = Color::srgb(0.5, 0.5, 1.0);
 
 const SCORE_COLOR: Color = Color::srgb(1.0, 0.5, 0.5);
 
-// @schedule(Startup)
-pub fn spawn_scoreboard_ui(mut commands: Commands) {
-    let mut root = commands.spawn((Text::new("Score: "), TextFont { font_size: SCOREBOARD_FONT_SIZE, ..Default::default() }, TextColor(TEXT_COLOR), ScoreboardUi {}, Node { position_type: PositionType::Absolute, top: SCOREBOARD_TEXT_PADDING, left: SCOREBOARD_TEXT_PADDING, ..Default::default() }));
-    root.with_children(|parent| drop(parent.spawn((TextSpan::default(), TextFont { font_size: SCOREBOARD_FONT_SIZE, ..Default::default() }, TextColor(SCORE_COLOR)))));
+#[derive(Debug, Clone, PartialEq)]
+pub struct Res_scoreboard(pub Entity);
+impl Resource for Res_scoreboard {}
+impl BoringAnyCast for Res_scoreboard { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for Res_scoreboard {
+    fn default() -> Self { Res_scoreboard(Entity::default()) }
 }
 
-
-// @schedule(Update)
-pub fn update_scoreboard(scoreboard_ui_single: Single<Entity, (With<ScoreboardUi>, With<Text>)>, score: Res<Score>, mut writer: TextUiWriter) {
-    let score_root = scoreboard_ui_single.into_inner();
-    *writer.text(score_root, 1) = Arc::<str>::from(format!("{}", score.count).as_str()).to_string();
+pub fn update_scoreboard(__world: &mut World) {
+    let mut __commands = Commands::new();
+    let score: Score = __world.getResource(Arc::<str>::from("Score")).and_then(|r| r.boring_as_any().downcast_ref::<Score>().cloned()).unwrap_or_default();
+    let mut writer: TextUiWriter = __world.getResource(Arc::<str>::from("TextUiWriter")).and_then(|r| r.boring_as_any().downcast_ref::<TextUiWriter>().cloned()).unwrap_or_default();
+    let score_root = { let __es = __world.queryEntities(&vec![Arc::<str>::from("ScoreboardUi"), Arc::<str>::from("Text")], &vec![]); if __es.is_empty() { panic!("query single: no matching entity found"); } if __es.len() > 1 { panic!("query single: expected at most one matching entity, found multiple"); } let __entity = __es.into_iter().next().unwrap(); __entity.clone() };
+    writer.setText(&score_root, 1, Arc::<str>::from(Arc::<str>::from(format!("{}", score.count).as_str()).to_string()));
+    __world.insertResource(Arc::<str>::from("TextUiWriter"), (Arc::new(writer) as Arc<dyn Resource>));
+    __commands.apply(__world);
 }
 
-
-#[derive(Debug, Clone, PartialEq, Resource, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Breakout {
     pub title: Arc<str>,
     pub width: isize,
@@ -906,32 +993,3328 @@ impl Breakout {
 
 }
 
-fn __boring_default_camera(mut commands: Commands) {
-    commands.spawn(Camera2d::default());
+impl Resource for Breakout {}
+impl BoringAnyCast for Breakout { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+
+pub fn __boring_spawn_startup_entities(__world: &mut World) {
+    let mut res_assets_mesh: Assets<Mesh> = __world.getResource(Arc::<str>::from("Assets<Mesh>")).and_then(|r| r.boring_as_any().downcast_ref::<Assets<Mesh>>().cloned()).unwrap_or_default();
+    let mut res_assets_color_material: Assets<ColorMaterial> = __world.getResource(Arc::<str>::from("Assets<ColorMaterial>")).and_then(|r| r.boring_as_any().downcast_ref::<Assets<ColorMaterial>>().cloned()).unwrap_or_default();
+    let __e_paddle = { let __e = __world.spawnEmpty(); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(Sprite::from_color(PADDLE_COLOR, Vec2::ONE)) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(Transform { translation: Vec3::new((0.0) as f32, ((BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR)) as f32, (0.0) as f32), scale: PADDLE_SIZE.extend(1.0), rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 }, ..Default::default() }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Paddle"), (Arc::new(Paddle {}) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __e };
+    let res_paddle = Res_paddle(__e_paddle.clone());
+    __world.insertResource(Arc::<str>::from("Res_paddle"), Arc::new(res_paddle.clone()) as Arc<dyn Resource>);
+    let __e_ball = { let __e = __world.spawnEmpty(); __world.insertComponent(&__e, Arc::<str>::from("Mesh2d"), (Arc::new(Mesh2d { mesh: res_assets_mesh.add(Circle::default()) }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("MeshMaterial2d"), (Arc::new(MeshMaterial2d { material: res_assets_color_material.add(BALL_COLOR) }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(Transform::from_xyz(0.0, (((BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR) + (PADDLE_SIZE.y / 2.0)) + (BALL_DIAMETER / 2.0)), 1.0).with_scale(Vec2::splat(BALL_DIAMETER.clone()).extend(1.0))) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Ball"), (Arc::new(Ball {}) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Velocity"), (Arc::new(Velocity { x: 0.0, y: 0.0 }) as Arc<dyn Component>)); __e };
+    let res_ball = Res_ball(__e_ball.clone());
+    __world.insertResource(Arc::<str>::from("Res_ball"), Arc::new(res_ball.clone()) as Arc<dyn Resource>);
+    let __e_left_wall = { let __e = __world.spawnEmpty(); let __bundle = wall_bundle(&WallLocation::Left); __world.insertComponent(&__e, Arc::<str>::from("Wall"), (Arc::new(__bundle.0) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(__bundle.1) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(__bundle.2) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __e };
+    let res_left_wall = Res_left_wall(__e_left_wall.clone());
+    __world.insertResource(Arc::<str>::from("Res_left_wall"), Arc::new(res_left_wall.clone()) as Arc<dyn Resource>);
+    let __e_right_wall = { let __e = __world.spawnEmpty(); let __bundle = wall_bundle(&WallLocation::Right); __world.insertComponent(&__e, Arc::<str>::from("Wall"), (Arc::new(__bundle.0) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(__bundle.1) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(__bundle.2) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __e };
+    let res_right_wall = Res_right_wall(__e_right_wall.clone());
+    __world.insertResource(Arc::<str>::from("Res_right_wall"), Arc::new(res_right_wall.clone()) as Arc<dyn Resource>);
+    let __e_bottom_wall = { let __e = __world.spawnEmpty(); let __bundle = wall_bundle(&WallLocation::Bottom); __world.insertComponent(&__e, Arc::<str>::from("Wall"), (Arc::new(__bundle.0) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(__bundle.1) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(__bundle.2) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __e };
+    let res_bottom_wall = Res_bottom_wall(__e_bottom_wall.clone());
+    __world.insertResource(Arc::<str>::from("Res_bottom_wall"), Arc::new(res_bottom_wall.clone()) as Arc<dyn Resource>);
+    let __e_top_wall = { let __e = __world.spawnEmpty(); let __bundle = wall_bundle(&WallLocation::Top); __world.insertComponent(&__e, Arc::<str>::from("Wall"), (Arc::new(__bundle.0) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(__bundle.1) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(__bundle.2) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __e };
+    let res_top_wall = Res_top_wall(__e_top_wall.clone());
+    __world.insertResource(Arc::<str>::from("Res_top_wall"), Arc::new(res_top_wall.clone()) as Arc<dyn Resource>);
+    let __e_scoreboard = { let __e = __world.spawnEmpty(); __world.insertComponent(&__e, Arc::<str>::from("Text"), (Arc::new(Text::new(Arc::<str>::from("Score: "))) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("TextFont"), (Arc::new(TextFont { font_size: SCOREBOARD_FONT_SIZE.clone(), ..Default::default() }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("TextColor"), (Arc::new(TextColor { color: TEXT_COLOR }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("ScoreboardUi"), (Arc::new(ScoreboardUi {}) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Node"), (Arc::new(Node { position_type: PositionType::Absolute, top: SCOREBOARD_TEXT_PADDING.clone(), left: SCOREBOARD_TEXT_PADDING.clone(), ..Default::default() }) as Arc<dyn Component>)); let mut __child_list: Vec<Entity> = Vec::new(); let __child_e = { let __e = __world.spawnEmpty(); __world.insertComponent(&__e, Arc::<str>::from("TextSpan"), (Arc::new(TextSpan::default()) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("TextFont"), (Arc::new(TextFont { font_size: SCOREBOARD_FONT_SIZE.clone(), ..Default::default() }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("TextColor"), (Arc::new(TextColor { color: SCORE_COLOR }) as Arc<dyn Component>)); __e }; __world.insertComponent(&__child_e, Arc::<str>::from("ChildOf"), (Arc::new(ChildOf { parent: __e.clone() }) as Arc<dyn Component>)); __child_list.push(__child_e); __world.insertComponent(&__e, Arc::<str>::from("Children"), (Arc::new(Children { entities: __child_list }) as Arc<dyn Component>)); __e };
+    let res_scoreboard = Res_scoreboard(__e_scoreboard.clone());
+    __world.insertResource(Arc::<str>::from("Res_scoreboard"), Arc::new(res_scoreboard.clone()) as Arc<dyn Resource>);
+    __world.insertResource(Arc::<str>::from("Assets<Mesh>"), Arc::new(res_assets_mesh) as Arc<dyn Resource>);
+    __world.insertResource(Arc::<str>::from("Assets<ColorMaterial>"), Arc::new(res_assets_color_material) as Arc<dyn Resource>);
+}
+
+pub fn __boring_trigger_BallCollided(__world: &mut World, __event: &BallCollided) {
+    let __trigger = On { event: __event.clone() };
+    play_collision_sound(__world, &__trigger);
 }
 
 pub fn build_app() -> App {
     let mut app = App::new();
-    app.add_plugins(DefaultPlugins.set(WindowPlugin {
-        primary_window: Some(Window {
-            title: "Breakout!".into(),
-            resolution: (1000u32, 700u32).into(),
-            ..default()
-        }),
-        ..default()
-    }));
-    app.insert_resource(ClearColor(BACKGROUND_COLOR));
-    app.init_resource::<PlayState>();
-    app.init_resource::<Score>();
-    app.init_resource::<Breakout>();
-    app.add_systems(Startup, (__boring_default_camera, load_collision_sound, spawn_paddle, spawn_ball, spawn_walls, spawn_bricks, spawn_scoreboard_ui));
-    app.add_systems(Update, update_scoreboard);
-    app.add_systems(FixedUpdate, (apply_velocity, move_paddle.after(apply_velocity), update_ball.after(move_paddle), check_for_collisions.after(update_ball)));
-    app.add_observer(play_collision_sound);
+    app.world.insertResource(Arc::<str>::from("Time"), Arc::new(Time::new()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("ButtonInput"), Arc::new(ButtonInput::<KeyCode>::new()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("ButtonInput<MouseButton>"), Arc::new(ButtonInput::<MouseButton>::new()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("MessageReader<KeyboardInput>"), Arc::new(MessageReader::<KeyboardInput>::new()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("Framebuffer"), Arc::new(Framebuffer { width: 1000, height: 700, pixels: vec![] }) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("PlayState"), Arc::new(PlayState::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("Score"), Arc::new(Score::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("Res_paddle"), Arc::new(Res_paddle::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("Res_ball"), Arc::new(Res_ball::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("Res_left_wall"), Arc::new(Res_left_wall::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("Res_right_wall"), Arc::new(Res_right_wall::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("Res_bottom_wall"), Arc::new(Res_bottom_wall::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("Res_top_wall"), Arc::new(Res_top_wall::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("Res_scoreboard"), Arc::new(Res_scoreboard::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("Breakout"), Arc::new(Breakout::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("AssetServer"), Arc::new(AssetServer::default()) as Arc<dyn Resource>);
+    app.world.insertResource(Arc::<str>::from("TextUiWriter"), Arc::new(TextUiWriter::default()) as Arc<dyn Resource>);
     let BALL_STARTING_POSITION: Vec3 = Vec3::new((0.0) as f32, ((-50.0)) as f32, (1.0) as f32);
     app
 }
 
-fn main() {
-    build_app().run();
+pub fn render_ecs_2d(__world: &mut World, clear_color: &Color) {
+    let mut fb: Framebuffer = __world.getResource(Arc::<str>::from("Framebuffer")).and_then(|r| r.boring_as_any().downcast_ref::<Framebuffer>().cloned()).unwrap_or_default();
+    let __cam3d = __world.queryEntities(&vec![Arc::<str>::from("Camera3d"), Arc::<str>::from("Transform")], &vec![]);
+    let __meshes3d = __world.queryEntities(&vec![Arc::<str>::from("Mesh3d"), Arc::<str>::from("Transform")], &vec![]);
+    let mut __cleared = false;
+    if !__cam3d.is_empty() && !__meshes3d.is_empty() {
+        fb.clear(clear_color.clone());
+        __cleared = true;
+        let cam_t = __world.getComponent(&__cam3d[0], Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned()).unwrap_or_default();
+        let __meshes_res = __world.getResource(Arc::<str>::from("Assets<Mesh>")).and_then(|r| r.boring_as_any().downcast_ref::<Assets<Mesh>>().cloned()).unwrap_or_default();
+        let __mats_res = __world.getResource(Arc::<str>::from("Assets<StandardMaterial>")).and_then(|r| r.boring_as_any().downcast_ref::<Assets<StandardMaterial>>().cloned()).unwrap_or_default();
+        let w = fb.width.max(1) as usize; let h = fb.height.max(1) as usize;
+        let mut zbuf = vec![f32::INFINITY; w * h];
+        let rot_vec = |q: &Quat, v: [f32; 3]| -> [f32; 3] {
+            let u = [q.x, q.y, q.z]; let s = q.w;
+            let dot_uv = u[0]*v[0] + u[1]*v[1] + u[2]*v[2];
+            let dot_uu = u[0]*u[0] + u[1]*u[1] + u[2]*u[2];
+            let cross = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+            [2.0*dot_uv*u[0] + (s*s - dot_uu)*v[0] + 2.0*s*cross[0],
+             2.0*dot_uv*u[1] + (s*s - dot_uu)*v[1] + 2.0*s*cross[1],
+             2.0*dot_uv*u[2] + (s*s - dot_uu)*v[2] + 2.0*s*cross[2]]
+        };
+        let cam_inv_q = Quat { x: -cam_t.rotation.x, y: -cam_t.rotation.y, z: -cam_t.rotation.z, w: cam_t.rotation.w };
+        let cam_pos = [cam_t.translation.x, cam_t.translation.y, cam_t.translation.z];
+        let mut dir_lights: Vec<([f32; 3], [f32; 3])> = Vec::new();
+        for __le in __world.queryEntities(&vec![Arc::<str>::from("DirectionalLight"), Arc::<str>::from("Transform")], &vec![]) {
+            if let (Some(dl), Some(lt)) = (__world.getComponent(&__le, Arc::<str>::from("DirectionalLight")).and_then(|c| c.boring_as_any().downcast_ref::<DirectionalLight>().cloned()), __world.getComponent(&__le, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned())) {
+                let fwd = rot_vec(&lt.rotation, [0.0, 0.0, -1.0]);
+                let ldir = [-fwd[0], -fwd[1], -fwd[2]];
+                let str_l = (dl.illuminance / 5000.0).clamp(0.1, 1.5);
+                dir_lights.push((ldir, [dl.color.r * str_l, dl.color.g * str_l, dl.color.b * str_l]));
+            }
+        }
+        let mut pt_lights: Vec<([f32; 3], f32, [f32; 3])> = Vec::new();
+        for __le in __world.queryEntities(&vec![Arc::<str>::from("PointLight"), Arc::<str>::from("Transform")], &vec![]) {
+            if let (Some(pl), Some(lt)) = (__world.getComponent(&__le, Arc::<str>::from("PointLight")).and_then(|c| c.boring_as_any().downcast_ref::<PointLight>().cloned()), __world.getComponent(&__le, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned())) {
+                let str_p = (pl.intensity / 1_500_000.0).clamp(0.2, 2.0);
+                pt_lights.push(([lt.translation.x, lt.translation.y, lt.translation.z], pl.range.max(1.0), [pl.color.r * str_p, pl.color.g * str_p, pl.color.b * str_p]));
+            }
+        }
+        let f_scale = (h as f32) / (2.0 * (22.5_f32.to_radians()).tan());
+        for __me in __meshes3d {
+            let Some(t) = __world.getComponent(&__me, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned()) else { continue; };
+            let Some(m3) = __world.getComponent(&__me, Arc::<str>::from("Mesh3d")).and_then(|c| c.boring_as_any().downcast_ref::<Mesh3d>().cloned()) else { continue; };
+            let mesh = __meshes_res.get(&m3.mesh).cloned().unwrap_or_default();
+            let base_col = __world.getComponent(&__me, Arc::<str>::from("MeshMaterial3d")).and_then(|c| c.boring_as_any().downcast_ref::<MeshMaterial3d<StandardMaterial>>().cloned()).and_then(|mm| __mats_res.get(&mm.material).map(|m| m.base_color.clone())).unwrap_or_else(Color::white);
+            let mut tris: Vec<([f32; 3], [f32; 3], [f32; 3], [f32; 3])> = Vec::new();
+            if mesh.kind == 2 {
+                let hx = mesh.size_x * 0.5; let hz = mesh.size_z * 0.5; let n = [0.0, 1.0, 0.0];
+                tris.push(([-hx, 0.0, -hz], [-hx, 0.0, hz], [hx, 0.0, hz], n));
+                tris.push(([-hx, 0.0, -hz], [hx, 0.0, hz], [hx, 0.0, -hz], n));
+            } else if mesh.kind == 1 {
+                let hx = mesh.size_x * 0.5; let hy = mesh.size_y * 0.5; let hz = mesh.size_z * 0.5;
+                let faces: [([f32; 3], [f32; 3], [f32; 3], [f32; 3], [f32; 3]); 6] = [
+                    ([-hx,-hy, hz], [ hx,-hy, hz], [ hx, hy, hz], [-hx, hy, hz], [ 0.0, 0.0, 1.0]),
+                    ([ hx,-hy,-hz], [-hx,-hy,-hz], [-hx, hy,-hz], [ hx, hy,-hz], [ 0.0, 0.0,-1.0]),
+                    ([-hx, hy, hz], [ hx, hy, hz], [ hx, hy,-hz], [-hx, hy,-hz], [ 0.0, 1.0, 0.0]),
+                    ([-hx,-hy,-hz], [ hx,-hy,-hz], [ hx,-hy, hz], [-hx,-hy, hz], [ 0.0,-1.0, 0.0]),
+                    ([ hx,-hy, hz], [ hx,-hy,-hz], [ hx, hy,-hz], [ hx, hy, hz], [ 1.0, 0.0, 0.0]),
+                    ([-hx,-hy,-hz], [-hx,-hy, hz], [-hx, hy, hz], [-hx, hy,-hz], [-1.0, 0.0, 0.0]),
+                ];
+                for (a, b, c, d, n) in faces { tris.push((a, b, c, n)); tris.push((a, c, d, n)); }
+            } else {
+                let r = mesh.size_x; let stacks = 10usize; let slices = 16usize;
+                for i in 0..stacks {
+                    let p0 = std::f32::consts::PI * (i as f32) / (stacks as f32); let p1 = std::f32::consts::PI * ((i + 1) as f32) / (stacks as f32);
+                    for j in 0..slices {
+                        let t0 = 2.0 * std::f32::consts::PI * (j as f32) / (slices as f32); let t1 = 2.0 * std::f32::consts::PI * ((j + 1) as f32) / (slices as f32);
+                        let sph = |p: f32, th: f32| -> [f32; 3] { [r * p.sin() * th.cos(), r * p.cos(), r * p.sin() * th.sin()] };
+                        let v00 = sph(p0, t0); let v10 = sph(p1, t0); let v11 = sph(p1, t1); let v01 = sph(p0, t1);
+                        let avg = |a: [f32; 3], b: [f32; 3], c: [f32; 3]| -> [f32; 3] { let nx = a[0]+b[0]+c[0]; let ny = a[1]+b[1]+c[1]; let nz = a[2]+b[2]+c[2]; let l = (nx*nx+ny*ny+nz*nz).sqrt().max(1e-5); [nx/l, ny/l, nz/l] };
+                        tris.push((v00, v10, v11, avg(v00, v10, v11))); tris.push((v00, v11, v01, avg(v00, v11, v01)));
+                    }
+                }
+            }
+            for (v0, v1, v2, ln) in tris {
+                let xf = |p: [f32; 3]| -> [f32; 3] { let sp = [p[0]*t.scale.x, p[1]*t.scale.y, p[2]*t.scale.z]; let rp = rot_vec(&t.rotation, sp); [rp[0]+t.translation.x, rp[1]+t.translation.y, rp[2]+t.translation.z] };
+                let w0 = xf(v0); let w1 = xf(v1); let w2 = xf(v2);
+                let wn = rot_vec(&t.rotation, ln);
+                let to_cam = |wp: [f32; 3]| -> [f32; 3] { rot_vec(&cam_inv_q, [wp[0]-cam_pos[0], wp[1]-cam_pos[1], wp[2]-cam_pos[2]]) };
+                let c0 = to_cam(w0); let c1 = to_cam(w1); let c2 = to_cam(w2);
+                if c0[2] > -0.1 || c1[2] > -0.1 || c2[2] > -0.1 { continue; }
+                let proj = |cp: [f32; 3]| -> (f32, f32, f32) { let iz = -1.0 / cp[2]; (cp[0]*iz*f_scale + (w as f32)*0.5, (h as f32)*0.5 - cp[1]*iz*f_scale, -cp[2]) };
+                let p0 = proj(c0); let p1 = proj(c1); let p2 = proj(c2);
+                let area = (p1.0 - p0.0) * (p2.1 - p0.1) - (p2.0 - p0.0) * (p1.1 - p0.1);
+                if area >= 0.0 { continue; }
+                let wc = [(w0[0]+w1[0]+w2[0])/3.0, (w0[1]+w1[1]+w2[1])/3.0, (w0[2]+w1[2]+w2[2])/3.0];
+                let mut lr = 0.25_f32; let mut lg = 0.25_f32; let mut lb = 0.28_f32;
+                for (ld, lc) in &dir_lights { let ndotl = (wn[0]*ld[0]+wn[1]*ld[1]+wn[2]*ld[2]).max(0.0); lr += lc[0]*ndotl; lg += lc[1]*ndotl; lb += lc[2]*ndotl; }
+                for (lp, lrng, lc) in &pt_lights { let dx = lp[0]-wc[0]; let dy = lp[1]-wc[1]; let dz = lp[2]-wc[2]; let d = (dx*dx+dy*dy+dz*dz).sqrt().max(0.01); if d < *lrng { let att = 1.0 - (d / *lrng); let ndotl = ((wn[0]*dx+wn[1]*dy+wn[2]*dz)/d).max(0.0); lr += lc[0]*ndotl*att; lg += lc[1]*ndotl*att; lb += lc[2]*ndotl*att; } }
+                let fr = (base_col.r * lr).clamp(0.0, 1.0); let fg = (base_col.g * lg).clamp(0.0, 1.0); let fb_c = (base_col.b * lb).clamp(0.0, 1.0);
+                let packed = fb.packColor(&Color::srgb(fr, fg, fb_c));
+                let min_x = p0.0.min(p1.0).min(p2.0).floor().max(0.0) as usize;
+                let max_x = p0.0.max(p1.0).max(p2.0).ceil().min((w - 1) as f32) as usize;
+                let min_y = p0.1.min(p1.1).min(p2.1).floor().max(0.0) as usize;
+                let max_y = p0.1.max(p1.1).max(p2.1).ceil().min((h - 1) as f32) as usize;
+                for py in min_y..=max_y { for px in min_x..=max_x {
+                    let fx = px as f32 + 0.5; let fy = py as f32 + 0.5;
+                    let w_0 = ((p2.0 - p1.0)*(fy - p1.1) - (p2.1 - p1.1)*(fx - p1.0)) / area;
+                    let w_1 = ((p0.0 - p2.0)*(fy - p2.1) - (p0.1 - p2.1)*(fx - p2.0)) / area;
+                    let w_2 = 1.0 - w_0 - w_1;
+                    if w_0 >= 0.0 && w_1 >= 0.0 && w_2 >= 0.0 {
+                        let pz = w_0 * p0.2 + w_1 * p1.2 + w_2 * p2.2;
+                        let idx = py * w + px;
+                        if pz < zbuf[idx] { zbuf[idx] = pz; fb.pixels[idx] = packed; }
+                    }
+                } }
+            }
+        }
+    }
+    let __color_mats = __world.getResource(Arc::<str>::from("Assets<ColorMaterial>")).and_then(|r| r.boring_as_any().downcast_ref::<Assets<ColorMaterial>>().cloned());
+    let __images_res = __world.getResource(Arc::<str>::from("Assets<Image>")).and_then(|r| r.boring_as_any().downcast_ref::<Assets<Image>>().cloned());
+    let __entities = __world.queryEntities(&vec![Arc::<str>::from("Transform")], &vec![]);
+    let mut __draw: Vec<(f32, f32, f32, f32, f32, Color, bool, Option<(isize, isize, Vec<u8>, bool, bool)>)> = Vec::new();
+    for __e in __entities {
+        if __world.getComponent(&__e, Arc::<str>::from("Visibility")).and_then(|c| c.boring_as_any().downcast_ref::<Visibility>().cloned()) == Some(Visibility::Hidden) { continue; }
+        let Some(t) = __world.getComponent(&__e, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned()) else { continue; };
+        if let Some(sp) = __world.getComponent(&__e, Arc::<str>::from("Sprite")).and_then(|c| c.boring_as_any().downcast_ref::<Sprite>().cloned()) {
+            let __img_opt = if sp.image.id > 0 { __images_res.as_ref().and_then(|im| im.get(&sp.image)).and_then(|img| img.data.as_ref().map(|d| (img.width_px, img.height_px, d.clone(), sp.flip_x, sp.flip_y))) } else { None };
+            let (rw, rh) = match sp.custom_size { Some(sz) => (sz.x * t.scale.x, sz.y * t.scale.y), None => if let Some((iw, ih, _, _, _)) = &__img_opt { ((*iw as f32) * t.scale.x, (*ih as f32) * t.scale.y) } else { (t.scale.x, t.scale.y) } };
+            __draw.push((t.translation.z, t.translation.x, t.translation.y, rw, rh, sp.color, false, __img_opt));
+        } else if __world.hasComponent(&__e, Arc::<str>::from("Mesh2d")) {
+            let __mcol = __world.getComponent(&__e, Arc::<str>::from("MeshMaterial2d")).and_then(|c| c.boring_as_any().downcast_ref::<MeshMaterial2d<ColorMaterial>>().cloned()).and_then(|mm| __color_mats.as_ref().and_then(|am| am.get(&mm.material).map(|m| m.color.clone()))).unwrap_or_else(|| Color::srgb(1.0, 0.5, 0.5));
+            __draw.push((t.translation.z, t.translation.x, t.translation.y, t.scale.x, t.scale.y, __mcol, true, None));
+        }
+    }
+    let __text_entities = __world.queryEntities(&vec![Arc::<str>::from("Text")], &vec![]);
+    let __text2d_entities = __world.queryEntities(&vec![Arc::<str>::from("Text2d"), Arc::<str>::from("Transform")], &vec![]);
+    let __text_writer = __world.getResource(Arc::<str>::from("TextUiWriter")).and_then(|r| r.boring_as_any().downcast_ref::<TextUiWriter>().cloned());
+    if !__draw.is_empty() || !__text_entities.is_empty() || !__text2d_entities.is_empty() || __cleared {
+        if !__cleared { fb.clear(clear_color.clone()); }
+        __draw.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+        for (_, cx, cy, rw, rh, col, is_circle, img_opt) in __draw {
+            if let Some((iw, ih, data, flip_x, flip_y)) = img_opt {
+                let fw = fb.width.max(1); let fh = fb.height.max(1);
+                let dw = rw.abs().round() as isize; let dh = rh.abs().round() as isize;
+                if dw > 0 && dh > 0 && iw > 0 && ih > 0 {
+                    let sx0 = ((fw as f32) * 0.5 + cx - (dw as f32) * 0.5).round() as isize;
+                    let sy0 = ((fh as f32) * 0.5 - cy - (dh as f32) * 0.5).round() as isize;
+                    for dy in 0..dh { let py = sy0 + dy; if py < 0 || py >= fh { continue; }
+                        let src_y = if flip_y { ih - 1 - (dy * ih / dh) } else { dy * ih / dh };
+                        for dx in 0..dw { let px = sx0 + dx; if px < 0 || px >= fw { continue; }
+                            let src_x = if flip_x { iw - 1 - (dx * iw / dw) } else { dx * iw / dw };
+                            let si = ((src_y * iw + src_x) * 4) as usize;
+                            if si + 3 < data.len() {
+                                let sa = (data[si + 3] as f32 / 255.0) * col.a;
+                                if sa > 0.01 {
+                                    let sr = (data[si] as f32 * col.r).min(255.0) as u32; let sg = (data[si + 1] as f32 * col.g).min(255.0) as u32; let sb = (data[si + 2] as f32 * col.b).min(255.0) as u32;
+                                    let di = (py * fw + px) as usize;
+                                    if sa >= 0.99 { fb.pixels[di] = (0xFF << 24) | (sr << 16) | (sg << 8) | sb; }
+                                    else { let dst = fb.pixels[di]; let dr = (dst >> 16) & 0xFF; let dg = (dst >> 8) & 0xFF; let db = dst & 0xFF; let ia = 1.0 - sa; let nr = ((sr as f32 * sa + dr as f32 * ia) as u32).min(255); let ng = ((sg as f32 * sa + dg as f32 * ia) as u32).min(255); let nb = ((sb as f32 * sa + db as f32 * ia) as u32).min(255); fb.pixels[di] = (0xFF << 24) | (nr << 16) | (ng << 8) | nb; }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if is_circle { fb.fillCircle((cx) as f32, (cy) as f32, (rw.abs() / 2.0) as f32, &col); } else { fb.fillRect((cx) as f32, (cy) as f32, (rw.abs()) as f32, (rh.abs()) as f32, &col); }
+        }
+        for __t2 in __text2d_entities {
+            if __world.getComponent(&__t2, Arc::<str>::from("Visibility")).and_then(|c| c.boring_as_any().downcast_ref::<Visibility>().cloned()) == Some(Visibility::Hidden) { continue; }
+            if let (Some(t2), Some(tf)) = (__world.getComponent(&__t2, Arc::<str>::from("Text2d")).and_then(|c| c.boring_as_any().downcast_ref::<Text2d>().cloned()), __world.getComponent(&__t2, Arc::<str>::from("Transform")).and_then(|c| c.boring_as_any().downcast_ref::<Transform>().cloned())) {
+                if !t2.value.is_empty() {
+                    let col = __world.getComponent(&__t2, Arc::<str>::from("TextColor")).and_then(|c| c.boring_as_any().downcast_ref::<TextColor>().cloned()).map(|tc| tc.color).unwrap_or_else(|| Color::black());
+                    let sx = ((fb.width as f32) * 0.5 + tf.translation.x) as isize;
+                    let sy = ((fb.height as f32) * 0.5 - tf.translation.y) as isize;
+                    fb.drawText(sx, sy, t2.value, &col, 2);
+                }
+            }
+        }
+        for __te in __text_entities {
+            if let Some(t) = __world.getComponent(&__te, Arc::<str>::from("Text")).and_then(|c| c.boring_as_any().downcast_ref::<Text>().cloned()) {
+                let col = __world.getComponent(&__te, Arc::<str>::from("TextColor")).and_then(|c| c.boring_as_any().downcast_ref::<TextColor>().cloned()).map(|tc| tc.color).unwrap_or_else(|| Color::white());
+                let (tx, ty) = __world.getComponent(&__te, Arc::<str>::from("Node")).and_then(|c| c.boring_as_any().downcast_ref::<Node>().cloned()).map(|n| (match n.left { Val::Px(v) => v as isize, _ => 12 }, match n.top { Val::Px(v) => v as isize, _ => 12 })).unwrap_or((12, 12));
+                let mut __full_text = __text_writer.as_ref().and_then(|w| w.spans.get(&Arc::<str>::from(format!("{}:0", __te.id))).cloned()).unwrap_or_else(|| t.value.clone()).to_string();
+                if let Some(ch) = __world.getComponent(&__te, Arc::<str>::from("Children")).and_then(|c| c.boring_as_any().downcast_ref::<Children>().cloned()) {
+                    for (idx, ce) in ch.entities.iter().enumerate() {
+                        let span_idx = idx + 1;
+                        let span_str = __text_writer.as_ref().and_then(|w| w.spans.get(&Arc::<str>::from(format!("{}:{}", __te.id, span_idx))).cloned()).or_else(|| __world.getComponent(ce, Arc::<str>::from("TextSpan")).and_then(|c| c.boring_as_any().downcast_ref::<TextSpan>().map(|ts| ts.value.clone())));
+                        if let Some(s) = span_str { __full_text.push_str(&s); }
+                    }
+                }
+                fb.drawText(tx, ty, Arc::<str>::from(__full_text), &col, 2);
+            }
+        }
+        __world.insertResource(Arc::<str>::from("Framebuffer"), Arc::new(fb) as Arc<dyn Resource>);
+    }
 }
+
+pub fn run_ecs_app(app: &mut App) {
+    let __clear_color = BACKGROUND_COLOR;
+    __boring_spawn_startup_entities(&mut app.world);
+    load_collision_sound(&mut app.world);
+    spawn_bricks(&mut app.world);
+    let max_frames: isize = std::env::var("BORING_ECS_FRAMES").ok().and_then(|s| s.parse().ok()).unwrap_or(app.max_frames);
+    for _ in 0..max_frames {
+        apply_velocity(&mut app.world);
+        move_paddle(&mut app.world);
+        update_ball(&mut app.world);
+        check_for_collisions(&mut app.world);
+        update_scoreboard(&mut app.world);
+        render_ecs_2d(&mut app.world, &__clear_color);
+        if let Some(res) = app.world.getResource(Arc::<str>::from("ButtonInput")) {
+            if let Some(mut inp) = res.boring_as_any().downcast_ref::<ButtonInput<KeyCode>>().cloned() {
+                inp.clearFrame();
+                app.world.insertResource(Arc::<str>::from("ButtonInput"), Arc::new(inp) as Arc<dyn Resource>);
+            }
+        }
+        app.world.advanceTick();
+    }
+}
+
+pub fn run_ecs_window(app: &mut App) {
+    use winit::event::{ElementState, Event, KeyboardInput as WinitKeyboardInput, MouseButton as WinitMouseButton, VirtualKeyCode, WindowEvent};
+    use winit::event_loop::{ControlFlow, EventLoop};
+    use winit::platform::run_return::EventLoopExtRunReturn;
+    use std::num::NonZeroU32;
+    let __clear_color = BACKGROUND_COLOR;
+    if app.world.queryEntities(&vec![Arc::<str>::from("Window")], &vec![]).is_empty() {
+        let __we = app.world.spawnEmpty(); app.world.insertComponent(&__we, Arc::<str>::from("Window"), Arc::new(Window { title: Arc::<str>::from("Breakout!"), widthPx: 1000.0, heightPx: 700.0, cursor_pos: None }) as Arc<dyn Component>);
+    }
+    __boring_spawn_startup_entities(&mut app.world);
+    load_collision_sound(&mut app.world);
+    spawn_bricks(&mut app.world);
+    let mut event_loop = EventLoop::new();
+    let window = winit::window::WindowBuilder::new()
+        .with_title("Breakout!")
+        .with_inner_size(winit::dpi::PhysicalSize::new(1000u32, 700u32))
+        .build(&event_loop)
+        .expect("failed to create ECS window");
+    let context = unsafe { softbuffer::Context::new(&window) }.expect("softbuffer context");
+    let mut surface = unsafe { softbuffer::Surface::new(&context, &window) }.expect("softbuffer surface");
+    let mut last_frame = std::time::Instant::now();
+    let map_key = |vk: VirtualKeyCode| -> Option<&'static str> {
+        match vk {
+            VirtualKeyCode::Left => Some("ArrowLeft"),
+            VirtualKeyCode::Right => Some("ArrowRight"),
+            VirtualKeyCode::Up => Some("ArrowUp"),
+            VirtualKeyCode::Down => Some("ArrowDown"),
+            VirtualKeyCode::Space => Some("Space"),
+            VirtualKeyCode::Escape => Some("Escape"),
+            VirtualKeyCode::Return => Some("Enter"),
+            VirtualKeyCode::W => Some("KeyW"),
+            VirtualKeyCode::A => Some("KeyA"),
+            VirtualKeyCode::S => Some("KeyS"),
+            VirtualKeyCode::D => Some("KeyD"),
+            VirtualKeyCode::P => Some("KeyP"),
+            VirtualKeyCode::B => Some("KeyB"),
+            VirtualKeyCode::C => Some("KeyC"),
+            VirtualKeyCode::E => Some("KeyE"),
+            VirtualKeyCode::F => Some("KeyF"),
+            VirtualKeyCode::G => Some("KeyG"),
+            VirtualKeyCode::H => Some("KeyH"),
+            VirtualKeyCode::I => Some("KeyI"),
+            VirtualKeyCode::J => Some("KeyJ"),
+            VirtualKeyCode::K => Some("KeyK"),
+            VirtualKeyCode::L => Some("KeyL"),
+            VirtualKeyCode::M => Some("KeyM"),
+            VirtualKeyCode::N => Some("KeyN"),
+            VirtualKeyCode::O => Some("KeyO"),
+            VirtualKeyCode::Q => Some("KeyQ"),
+            VirtualKeyCode::R => Some("KeyR"),
+            VirtualKeyCode::T => Some("KeyT"),
+            VirtualKeyCode::U => Some("KeyU"),
+            VirtualKeyCode::V => Some("KeyV"),
+            VirtualKeyCode::X => Some("KeyX"),
+            VirtualKeyCode::Y => Some("KeyY"),
+            VirtualKeyCode::Z => Some("KeyZ"),
+            VirtualKeyCode::Key0 => Some("Digit0"),
+            VirtualKeyCode::Key1 => Some("Digit1"),
+            VirtualKeyCode::Key2 => Some("Digit2"),
+            VirtualKeyCode::Key3 => Some("Digit3"),
+            VirtualKeyCode::Key4 => Some("Digit4"),
+            VirtualKeyCode::Key5 => Some("Digit5"),
+            VirtualKeyCode::Key6 => Some("Digit6"),
+            VirtualKeyCode::Key7 => Some("Digit7"),
+            VirtualKeyCode::Key8 => Some("Digit8"),
+            VirtualKeyCode::Key9 => Some("Digit9"),
+            VirtualKeyCode::Back => Some("Backspace"),
+            VirtualKeyCode::Tab => Some("Tab"),
+            _ => None,
+        }
+    };
+    event_loop.run_return(|event, _, flow| {
+        *flow = ControlFlow::Poll;
+        match event {
+            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => { *flow = ControlFlow::Exit; }
+            Event::WindowEvent { event: WindowEvent::KeyboardInput { input: WinitKeyboardInput { virtual_keycode: Some(vk), state, .. }, .. }, .. } => {
+                if let Some(kname) = map_key(vk) {
+                    if let Some(res) = app.world.getResource(Arc::<str>::from("ButtonInput")) {
+                        if let Some(mut inp) = res.boring_as_any().downcast_ref::<ButtonInput<KeyCode>>().cloned() {
+                            match state { ElementState::Pressed => inp.pressKey(Arc::<str>::from(kname)), ElementState::Released => inp.releaseKey(Arc::<str>::from(kname)) }
+                            app.world.insertResource(Arc::<str>::from("ButtonInput"), Arc::new(inp) as Arc<dyn Resource>);
+                        }
+                    }
+                }
+            }
+            Event::WindowEvent { event: WindowEvent::MouseInput { state, button, .. }, .. } => {
+                let mb = match button { WinitMouseButton::Left => Some("Left"), WinitMouseButton::Right => Some("Right"), WinitMouseButton::Middle => Some("Middle"), _ => None };
+                if let Some(mname) = mb {
+                    if let Some(res) = app.world.getResource(Arc::<str>::from("ButtonInput<MouseButton>")) {
+                        if let Some(mut inp) = res.boring_as_any().downcast_ref::<ButtonInput<MouseButton>>().cloned() {
+                            match state { ElementState::Pressed => inp.pressKey(Arc::<str>::from(mname)), ElementState::Released => inp.releaseKey(Arc::<str>::from(mname)) }
+                            app.world.insertResource(Arc::<str>::from("ButtonInput<MouseButton>"), Arc::new(inp) as Arc<dyn Resource>);
+                        }
+                    }
+                }
+            }
+            Event::WindowEvent { event: WindowEvent::CursorMoved { position, .. }, .. } => {
+                for __we in app.world.queryEntities(&vec![Arc::<str>::from("Window")], &vec![]) {
+                    if let Some(mut win) = app.world.getComponent(&__we, Arc::<str>::from("Window")).and_then(|c| c.boring_as_any().downcast_ref::<Window>().cloned()) {
+                        win.cursor_pos = Some(Vec2::new(position.x as f32, position.y as f32));
+                        app.world.insertComponent(&__we, Arc::<str>::from("Window"), Arc::new(win) as Arc<dyn Component>);
+                    }
+                }
+            }
+            Event::MainEventsCleared => { window.request_redraw(); }
+            Event::RedrawRequested(_) => {
+                let now = std::time::Instant::now();
+                let dt = now.duration_since(last_frame).as_secs_f64().min(0.1);
+                last_frame = now;
+                if let Some(res) = app.world.getResource(Arc::<str>::from("Time")) {
+                    if let Some(mut tm) = res.boring_as_any().downcast_ref::<Time>().cloned() {
+                        tm.advanceBy(dt);
+                        app.world.insertResource(Arc::<str>::from("Time"), Arc::new(tm) as Arc<dyn Resource>);
+                    }
+                }
+                apply_velocity(&mut app.world);
+                move_paddle(&mut app.world);
+                update_ball(&mut app.world);
+                check_for_collisions(&mut app.world);
+                update_scoreboard(&mut app.world);
+                render_ecs_2d(&mut app.world, &__clear_color);
+                if let Some(res) = app.world.getResource(Arc::<str>::from("Framebuffer")) {
+                    if let Some(fb) = res.boring_as_any().downcast_ref::<Framebuffer>() {
+                        let w = fb.width.max(1) as u32; let h = fb.height.max(1) as u32;
+                        if let (Some(nw), Some(nh)) = (NonZeroU32::new(w), NonZeroU32::new(h)) {
+                            let _ = surface.resize(nw, nh);
+                            if let Ok(mut buf) = surface.buffer_mut() {
+                                let n = buf.len().min(fb.pixels.len());
+                                buf[..n].copy_from_slice(&fb.pixels[..n]);
+                                let _ = buf.present();
+                            }
+                        }
+                    }
+                }
+                if let Some(res) = app.world.getResource(Arc::<str>::from("ButtonInput")) {
+                    if let Some(mut inp) = res.boring_as_any().downcast_ref::<ButtonInput<KeyCode>>().cloned() {
+                        inp.clearFrame();
+                        app.world.insertResource(Arc::<str>::from("ButtonInput"), Arc::new(inp) as Arc<dyn Resource>);
+                    }
+                }
+                if let Some(res) = app.world.getResource(Arc::<str>::from("ButtonInput<MouseButton>")) {
+                    if let Some(mut inp) = res.boring_as_any().downcast_ref::<ButtonInput<MouseButton>>().cloned() {
+                        inp.clearFrame();
+                        app.world.insertResource(Arc::<str>::from("ButtonInput<MouseButton>"), Arc::new(inp) as Arc<dyn Resource>);
+                    }
+                }
+                app.world.advanceTick();
+            }
+            _ => {}
+        }
+    });
+}
+
+impl App {
+    pub fn run(&mut self) {
+        run_ecs_window(self);
+    }
+}
+
+fn main() {
+    let mut app = build_app();
+    run_ecs_window(&mut app);
+}
+
+// ─── module: ecs ───
+pub trait BoringAnyCast {
+    fn boring_as_any(&self) -> &dyn std::any::Any;
+}
+
+pub trait Component: BoringAnyCast + Send + Sync {
+}
+
+pub trait Resource: BoringAnyCast + Send + Sync {
+}
+
+pub trait Event: Send + Sync {
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct On<E> {
+    pub event: E,
+}
+
+impl<E: Clone + std::fmt::Debug> std::fmt::Display for On<E> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl<E: Clone> On<E> {
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct Entity {
+    pub id: isize,
+    pub generation: isize,
+}
+
+impl std::fmt::Display for Entity {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Entity {
+    pub fn new() -> Self {
+        Entity {
+            id: 0,
+            generation: 0,
+        }
+    }
+
+    fn index(&self) -> isize {
+        self.id
+    }
+
+    fn isSame(&self, other: &Entity) -> bool {
+        ((self.id == other.id) && (self.generation == other.generation))
+    }
+
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Vec2 {
+    pub x: /* var */ f32,
+    pub y: /* var */ f32,
+}
+
+impl std::fmt::Display for Vec2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Vec2 {
+    fn length(&self) -> f32 {
+        (((((self.x as f64) * (self.x as f64)) + ((self.y as f64) * (self.y as f64))) as f64).sqrt() as f32)
+    }
+
+    fn normalize(&self) -> Vec2 {
+        let len = self.length();
+        if (len == 0.0) {
+            return Vec2 { x: 0.0, y: 0.0 };
+        }
+        Vec2 { x: (self.x / len), y: (self.y / len) }
+    }
+
+    fn normalizeOrZero(&self) -> Vec2 {
+        self.normalize()
+    }
+
+    fn normalize_or_zero(&self) -> Vec2 {
+        self.normalize()
+    }
+
+    fn dot(&self, other: &Vec2) -> f32 {
+        ((self.x * other.x) + (self.y * other.y))
+    }
+
+    fn extend(&self, z: f32) -> Vec3 {
+        Vec3 { x: self.x, y: self.y, z: z }
+    }
+
+    pub const fn new(x: f32, y: f32) -> Vec2 {
+        Vec2 { x: x, y: y }
+    }
+
+    const fn splat(v: f32) -> Vec2 {
+        Vec2 { x: v, y: v }
+    }
+
+}
+
+impl Vec2 { pub const ONE: Vec2 = Vec2 { x: 1.0, y: 1.0 }; }
+impl std::ops::Mul<f32> for Vec2 { type Output = Vec2; fn mul(self, rhs: f32) -> Vec2 { Vec2 { x: self.x * rhs, y: self.y * rhs } } }
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Vec3 {
+    pub x: /* var */ f32,
+    pub y: /* var */ f32,
+    pub z: /* var */ f32,
+}
+
+impl std::fmt::Display for Vec3 {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Vec3 {
+    fn truncate(&self) -> Vec2 {
+        Vec2 { x: self.x, y: self.y }
+    }
+
+    fn sub(&self, o: &Vec3) -> Vec3 {
+        Vec3 { x: (self.x - o.x), y: (self.y - o.y), z: (self.z - o.z) }
+    }
+
+    fn add(&self, o: Vec3) -> Vec3 {
+        Vec3 { x: (self.x + o.x), y: (self.y + o.y), z: (self.z + o.z) }
+    }
+
+    fn cross(&self, o: &Vec3) -> Vec3 {
+        Vec3 { x: ((self.y * o.z) - (self.z * o.y)), y: ((self.z * o.x) - (self.x * o.z)), z: ((self.x * o.y) - (self.y * o.x)) }
+    }
+
+    fn dot(&self, o: &Vec3) -> f32 {
+        (((self.x * o.x) + (self.y * o.y)) + (self.z * o.z))
+    }
+
+    fn length(&self) -> f32 {
+        ((((((self.x as f64) * (self.x as f64)) + ((self.y as f64) * (self.y as f64))) + ((self.z as f64) * (self.z as f64))) as f64).sqrt() as f32)
+    }
+
+    fn normalize(&self) -> Vec3 {
+        let len = self.length();
+        if (len == 0.0) {
+            return Vec3 { x: 0.0, y: 0.0, z: 0.0 };
+        }
+        Vec3 { x: (self.x / len), y: (self.y / len), z: (self.z / len) }
+    }
+
+    // type let ZERO: Vec3 = Vec3 { x: 0.0, y: 0.0, z: 0.0 } — see static below
+
+    // type let ONE: Vec3 = Vec3 { x: 1.0, y: 1.0, z: 1.0 } — see static below
+
+    // type let X: Vec3 = Vec3 { x: 1.0, y: 0.0, z: 0.0 } — see static below
+
+    // type let Y: Vec3 = Vec3 { x: 0.0, y: 1.0, z: 0.0 } — see static below
+
+    // type let Z: Vec3 = Vec3 { x: 0.0, y: 0.0, z: 1.0 } — see static below
+
+    pub const fn new(x: f32, y: f32, z: f32) -> Vec3 {
+        Vec3 { x: x, y: y, z: z }
+    }
+
+    const fn splat(v: f32) -> Vec3 {
+        Vec3 { x: v, y: v, z: v }
+    }
+
+}
+
+pub static VEC3_ZERO: std::sync::LazyLock<Vec3> = std::sync::LazyLock::new(|| Vec3 { x: 0.0, y: 0.0, z: 0.0 });
+
+pub static VEC3_ONE: std::sync::LazyLock<Vec3> = std::sync::LazyLock::new(|| Vec3 { x: 1.0, y: 1.0, z: 1.0 });
+
+pub static VEC3_X: std::sync::LazyLock<Vec3> = std::sync::LazyLock::new(|| Vec3 { x: 1.0, y: 0.0, z: 0.0 });
+
+pub static VEC3_Y: std::sync::LazyLock<Vec3> = std::sync::LazyLock::new(|| Vec3 { x: 0.0, y: 1.0, z: 0.0 });
+
+pub static VEC3_Z: std::sync::LazyLock<Vec3> = std::sync::LazyLock::new(|| Vec3 { x: 0.0, y: 0.0, z: 1.0 });
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Color {
+    pub r: /* var */ f32,
+    pub g: /* var */ f32,
+    pub b: /* var */ f32,
+    pub a: /* var */ f32,
+}
+
+impl std::fmt::Display for Color {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Color {
+    pub fn new() -> Self {
+        Color {
+            r: 1.0,
+            g: 1.0,
+            b: 1.0,
+            a: 1.0,
+        }
+    }
+
+    fn withAlpha(&self, alpha: f32) -> Color {
+        Color { r: self.r, g: self.g, b: self.b, a: alpha }
+    }
+
+    fn with_alpha(&self, alpha: f32) -> Color {
+        Color { r: self.r, g: self.g, b: self.b, a: alpha }
+    }
+
+    const fn srgb(r: f32, g: f32, b: f32) -> Color {
+        Color { r: r, g: g, b: b, a: 1.0 }
+    }
+
+    const fn srgba(r: f32, g: f32, b: f32, a: f32) -> Color {
+        Color { r: r, g: g, b: b, a: a }
+    }
+
+    fn white() -> Color {
+        Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 }
+    }
+
+    fn black() -> Color {
+        Color { r: 0.0, g: 0.0, b: 0.0, a: 1.0 }
+    }
+
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Quat {
+    pub x: /* var */ f32,
+    pub y: /* var */ f32,
+    pub z: /* var */ f32,
+    pub w: /* var */ f32,
+}
+
+impl std::fmt::Display for Quat {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Quat {
+    pub fn new() -> Self {
+        Quat {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+            w: 1.0,
+        }
+    }
+
+    fn mul(&self, rhs: &Quat) -> Quat {
+        Quat { x: ((((self.w * rhs.x) + (self.x * rhs.w)) + (self.y * rhs.z)) - (self.z * rhs.y)), y: ((((self.w * rhs.y) - (self.x * rhs.z)) + (self.y * rhs.w)) + (self.z * rhs.x)), z: ((((self.w * rhs.z) + (self.x * rhs.y)) - (self.y * rhs.x)) + (self.z * rhs.w)), w: ((((self.w * rhs.w) - (self.x * rhs.x)) - (self.y * rhs.y)) - (self.z * rhs.z)) }
+    }
+
+    // type let IDENTITY: Quat = Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 } — see static below
+
+    fn fromRotationX(radians: f32) -> Quat {
+        Quat { x: ((radians / 2.0) as f32).sin(), y: 0.0, z: 0.0, w: ((radians / 2.0) as f32).cos() }
+    }
+
+    fn from_rotation_x(radians: f32) -> Quat {
+        Quat { x: ((radians / 2.0) as f32).sin(), y: 0.0, z: 0.0, w: ((radians / 2.0) as f32).cos() }
+    }
+
+    fn fromRotationY(radians: f32) -> Quat {
+        Quat { x: 0.0, y: ((radians / 2.0) as f32).sin(), z: 0.0, w: ((radians / 2.0) as f32).cos() }
+    }
+
+    fn from_rotation_y(radians: f32) -> Quat {
+        Quat { x: 0.0, y: ((radians / 2.0) as f32).sin(), z: 0.0, w: ((radians / 2.0) as f32).cos() }
+    }
+
+    fn fromRotationZ(radians: f32) -> Quat {
+        Quat { x: 0.0, y: 0.0, z: ((radians / 2.0) as f32).sin(), w: ((radians / 2.0) as f32).cos() }
+    }
+
+    fn from_rotation_z(radians: f32) -> Quat {
+        Quat { x: 0.0, y: 0.0, z: ((radians / 2.0) as f32).sin(), w: ((radians / 2.0) as f32).cos() }
+    }
+
+}
+
+pub static QUAT_IDENTITY: std::sync::LazyLock<Quat> = std::sync::LazyLock::new(|| Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 });
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Transform {
+    pub translation: /* var */ Vec3,
+    pub rotation: /* var */ Quat,
+    pub scale: /* var */ Vec3,
+}
+
+impl std::fmt::Display for Transform {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Transform {
+    pub fn new() -> Self {
+        Transform {
+            translation: Vec3 { x: 0.0, y: 0.0, z: 0.0 },
+            rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 },
+            scale: Vec3 { x: 1.0, y: 1.0, z: 1.0 },
+        }
+    }
+
+    fn withScale(&self, s: Vec3) -> Transform {
+        Transform { translation: self.translation.clone(), rotation: self.rotation.clone(), scale: s.clone() }
+    }
+
+    fn with_scale(&self, s: Vec3) -> Transform {
+        Transform { translation: self.translation.clone(), rotation: self.rotation.clone(), scale: s.clone() }
+    }
+
+    fn lookingAt(&self, target: &Vec3, up: &Vec3) -> Transform {
+        let forward = target.sub(&self.translation).normalize();
+        let right = forward.cross(up).normalize();
+        let cam_up = right.cross(&forward);
+        let m00 = (right.x as f64);
+        let m01 = (cam_up.x as f64);
+        let m02 = (-(forward.x as f64));
+        let m10 = (right.y as f64);
+        let m11 = (cam_up.y as f64);
+        let m12 = (-(forward.y as f64));
+        let m20 = (right.z as f64);
+        let m21 = (cam_up.z as f64);
+        let m22 = (-(forward.z as f64));
+        let trace = ((m00 + m11) + m22);
+        let mut qx: f64 = 0.0;
+        let mut qy: f64 = 0.0;
+        let mut qz: f64 = 0.0;
+        let mut qw: f64 = 1.0;
+        if (trace > 0.0) {
+            let s = (((trace + 1.0) as f64).sqrt() * 2.0);
+            qw = (0.25 * s);
+            qx = ((m21 - m12) / s);
+            qy = ((m02 - m20) / s);
+            qz = ((m10 - m01) / s);
+        } else if ((m00 > m11) && (m00 > m22)) {
+            let s = (((((1.0 + m00) - m11) - m22) as f64).sqrt() * 2.0);
+            qw = ((m21 - m12) / s);
+            qx = (0.25 * s);
+            qy = ((m01 + m10) / s);
+            qz = ((m02 + m20) / s);
+        } else if (m11 > m22) {
+            let s = (((((1.0 + m11) - m00) - m22) as f64).sqrt() * 2.0);
+            qw = ((m02 - m20) / s);
+            qx = ((m01 + m10) / s);
+            qy = (0.25 * s);
+            qz = ((m12 + m21) / s);
+        } else {
+            let s = (((((1.0 + m22) - m00) - m11) as f64).sqrt() * 2.0);
+            qw = ((m10 - m01) / s);
+            qx = ((m02 + m20) / s);
+            qy = ((m12 + m21) / s);
+            qz = (0.25 * s);
+        }
+        Transform { translation: self.translation.clone(), rotation: Quat { x: (qx as f32), y: (qy as f32), z: (qz as f32), w: (qw as f32) }, scale: self.scale.clone() }
+    }
+
+    fn looking_at(&self, target: &Vec3, up: &Vec3) -> Transform {
+        self.lookingAt(target, up)
+    }
+
+    fn rotateX(&mut self, angle: f32) -> () {
+        self.rotation = self.rotation.mul(&Quat::fromRotationX(angle.clone()));
+    }
+
+    fn rotate_x(&mut self, angle: f32) -> () {
+        self.rotation = self.rotation.mul(&Quat::fromRotationX(angle.clone()));
+    }
+
+    fn rotateY(&mut self, angle: f32) -> () {
+        self.rotation = self.rotation.mul(&Quat::fromRotationY(angle.clone()));
+    }
+
+    fn rotate_y(&mut self, angle: f32) -> () {
+        self.rotation = self.rotation.mul(&Quat::fromRotationY(angle.clone()));
+    }
+
+    fn rotateZ(&mut self, angle: f32) -> () {
+        self.rotation = self.rotation.mul(&Quat::fromRotationZ(angle.clone()));
+    }
+
+    fn rotate_z(&mut self, angle: f32) -> () {
+        self.rotation = self.rotation.mul(&Quat::fromRotationZ(angle.clone()));
+    }
+
+    // type let IDENTITY: Transform = Transform { translation: Vec3 { x: 0.0, y: 0.0, z: 0.0 }, rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 }, scale: Vec3 { x: 1.0, y: 1.0, z: 1.0 } } — see static below
+
+    pub fn fromXyz(x: f32, y: f32, z: f32) -> Transform {
+        Transform { translation: Vec3 { x: x, y: y, z: z }, scale: Vec3 { x: 1.0, y: 1.0, z: 1.0 }, rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 } }
+    }
+
+    pub fn from_xyz(x: f32, y: f32, z: f32) -> Transform {
+        Transform { translation: Vec3 { x: x, y: y, z: z }, scale: Vec3 { x: 1.0, y: 1.0, z: 1.0 }, rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 } }
+    }
+
+    fn fromTranslation(t: Vec3) -> Transform {
+        Transform { translation: t.clone(), scale: Vec3 { x: 1.0, y: 1.0, z: 1.0 }, rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 } }
+    }
+
+    fn from_translation(t: Vec3) -> Transform {
+        Transform { translation: t.clone(), scale: Vec3 { x: 1.0, y: 1.0, z: 1.0 }, rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 } }
+    }
+
+}
+
+impl Component for Transform {
+}
+
+impl Transform { pub const IDENTITY: Transform = Transform { translation: Vec3 { x: 0.0, y: 0.0, z: 0.0 }, rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 }, scale: Vec3 { x: 1.0, y: 1.0, z: 1.0 } }; }
+
+pub static TRANSFORM_IDENTITY: std::sync::LazyLock<Transform> = std::sync::LazyLock::new(|| Transform { translation: Vec3 { x: 0.0, y: 0.0, z: 0.0 }, rotation: Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 }, scale: Vec3 { x: 1.0, y: 1.0, z: 1.0 } });
+
+impl BoringAnyCast for Transform {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Image {
+    pub width_px: isize,
+    pub height_px: isize,
+    pub data: /* var */ Option<Vec<u8>>,
+}
+
+impl std::fmt::Display for Image {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Image {
+    pub fn new() -> Self {
+        Image {
+            width_px: 0,
+            height_px: 0,
+            data: None,
+        }
+    }
+
+    pub fn width(&self) -> isize {
+        self.width_px
+    }
+
+    pub fn height(&self) -> isize {
+        self.height_px
+    }
+
+    pub fn new_fill(size: Extent3d, _dimension: TextureDimension, pixel: impl AsRef<[u8]>, _format: TextureFormat, _asset_usage: RenderAssetUsages) -> Image {
+        let px = pixel.as_ref();
+        let count = (size.width as usize) * (size.height as usize);
+        let mut buf = Vec::with_capacity(count * px.len().max(4));
+        for _ in 0..count { buf.extend_from_slice(px); }
+        Image { width_px: size.width as isize, height_px: size.height as isize, data: Some(buf) }
+    }
+    pub fn newFill(size: Extent3d, dimension: TextureDimension, pixel: impl AsRef<[u8]>, format: TextureFormat, asset_usage: RenderAssetUsages) -> Image {
+        Self::new_fill(size, dimension, pixel, format, asset_usage)
+    }
+
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Sprite {
+    pub color: /* var */ Color,
+    pub custom_size: /* var */ Option<Vec2>,
+    pub image: /* var */ Handle<Image>,
+    pub flip_x: /* var */ bool,
+    pub flip_y: /* var */ bool,
+}
+
+impl std::fmt::Display for Sprite {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Sprite {
+    pub fn new() -> Self {
+        Sprite {
+            color: Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 },
+            custom_size: None,
+            image: Handle::<Image> { id: 0, _phantom: std::marker::PhantomData },
+            flip_x: false,
+            flip_y: false,
+        }
+    }
+
+    fn fromColor(c: Color, size: Vec2) -> Sprite {
+        Sprite { color: c.clone(), custom_size: Some(size), image: Handle::<Image> { id: 0, _phantom: std::marker::PhantomData }, flip_x: false, flip_y: false }
+    }
+
+    fn from_color(c: Color, size: Vec2) -> Sprite {
+        Sprite { color: c.clone(), custom_size: Some(size), image: Handle::<Image> { id: 0, _phantom: std::marker::PhantomData }, flip_x: false, flip_y: false }
+    }
+
+    fn fromImage(h: Handle<Image>) -> Sprite {
+        Sprite { image: h, color: Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 }, custom_size: None, flip_x: false, flip_y: false }
+    }
+
+    fn from_image(h: Handle<Image>) -> Sprite {
+        Sprite { image: h, color: Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 }, custom_size: None, flip_x: false, flip_y: false }
+    }
+
+}
+
+impl Component for Sprite {
+}
+
+impl BoringAnyCast for Sprite {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Copy)]
+pub struct Camera2d {
+}
+
+impl std::fmt::Display for Camera2d {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Camera2d {
+}
+
+impl Component for Camera2d {
+}
+
+impl BoringAnyCast for Camera2d {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Copy)]
+pub struct Camera2D {
+}
+
+impl std::fmt::Display for Camera2D {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Camera2D {
+}
+
+impl Component for Camera2D {
+}
+
+impl BoringAnyCast for Camera2D {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Copy)]
+pub struct Camera3d {
+}
+
+impl std::fmt::Display for Camera3d {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Camera3d {
+}
+
+impl Component for Camera3d {
+}
+
+impl BoringAnyCast for Camera3d {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, Copy)]
+pub struct Camera3D {
+}
+
+impl std::fmt::Display for Camera3D {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Camera3D {
+}
+
+impl Component for Camera3D {
+}
+
+impl BoringAnyCast for Camera3D {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Visibility {
+    Inherited,
+    Hidden,
+    Visible,
+}
+
+impl std::fmt::Display for Visibility {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Visibility {
+    fn default() -> Visibility {
+        Visibility::Inherited
+    }
+
+}
+
+impl Component for Visibility {
+}
+
+impl Resource for Visibility {}
+impl Default for Visibility { fn default() -> Self { Visibility::Inherited } }
+
+impl BoringAnyCast for Visibility {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Window {
+    pub title: Arc<str>,
+    pub widthPx: f32,
+    pub heightPx: f32,
+    pub cursor_pos: /* var */ Option<Vec2>,
+}
+
+impl std::fmt::Display for Window {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Window {
+    pub fn new() -> Self {
+        Window {
+            title: Arc::<str>::from(""),
+            widthPx: 480.0,
+            heightPx: 360.0,
+            cursor_pos: None,
+        }
+    }
+
+    fn width(&self) -> f32 {
+        self.widthPx
+    }
+
+    fn height(&self) -> f32 {
+        self.heightPx
+    }
+
+    fn cursorPosition(&self) -> Option<Vec2> {
+        self.cursor_pos.clone()
+    }
+
+    fn cursor_position(&self) -> Option<Vec2> {
+        self.cursor_pos.clone()
+    }
+
+}
+
+impl Component for Window {
+}
+
+impl BoringAnyCast for Window {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Time {
+    pub delta: /* var */ f64,
+    pub elapsed: /* var */ f64,
+}
+
+impl std::fmt::Display for Time {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Time {
+    pub fn new() -> Self {
+        Time {
+            delta: 0.016,
+            elapsed: 0.0,
+        }
+    }
+
+    fn deltaSecs(&self) -> f64 {
+        self.delta
+    }
+
+    fn delta_secs(&self) -> f64 {
+        self.delta
+    }
+
+    fn elapsedSecs(&self) -> f64 {
+        self.elapsed
+    }
+
+    fn elapsed_secs(&self) -> f64 {
+        self.elapsed
+    }
+
+    fn elapsedSecsF64(&self) -> f64 {
+        self.elapsed
+    }
+
+    fn elapsed_secs_f64(&self) -> f64 {
+        self.elapsed
+    }
+
+    pub fn advanceBy(&mut self, dt: f64) -> () {
+        self.delta = dt.clone();
+        self.elapsed += dt.clone();
+    }
+
+}
+
+impl Resource for Time {
+}
+
+impl BoringAnyCast for Time {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum KeyCode {
+    ArrowLeft,
+    ArrowRight,
+    ArrowUp,
+    ArrowDown,
+    Space,
+    Escape,
+    Enter,
+    Backspace,
+    Tab,
+    KeyA,
+    KeyB,
+    KeyC,
+    KeyD,
+    KeyE,
+    KeyF,
+    KeyG,
+    KeyH,
+    KeyI,
+    KeyJ,
+    KeyK,
+    KeyL,
+    KeyM,
+    KeyN,
+    KeyO,
+    KeyP,
+    KeyQ,
+    KeyR,
+    KeyS,
+    KeyT,
+    KeyU,
+    KeyV,
+    KeyW,
+    KeyX,
+    KeyY,
+    KeyZ,
+    Digit0,
+    Digit1,
+    Digit2,
+    Digit3,
+    Digit4,
+    Digit5,
+    Digit6,
+    Digit7,
+    Digit8,
+    Digit9,
+    ShiftLeft,
+    ShiftRight,
+    ControlLeft,
+    ControlRight,
+    Comma,
+}
+
+impl std::fmt::Display for KeyCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl KeyCode {
+    fn keyName(&self) -> Arc<str> {
+        match self {
+            KeyCode::ArrowLeft => {
+                Arc::<str>::from("ArrowLeft")
+            }
+            KeyCode::ArrowRight => {
+                Arc::<str>::from("ArrowRight")
+            }
+            KeyCode::ArrowUp => {
+                Arc::<str>::from("ArrowUp")
+            }
+            KeyCode::ArrowDown => {
+                Arc::<str>::from("ArrowDown")
+            }
+            KeyCode::Space => {
+                Arc::<str>::from("Space")
+            }
+            KeyCode::Escape => {
+                Arc::<str>::from("Escape")
+            }
+            KeyCode::Enter => {
+                Arc::<str>::from("Enter")
+            }
+            KeyCode::Backspace => {
+                Arc::<str>::from("Backspace")
+            }
+            KeyCode::Tab => {
+                Arc::<str>::from("Tab")
+            }
+            KeyCode::KeyA => {
+                Arc::<str>::from("KeyA")
+            }
+            KeyCode::KeyB => {
+                Arc::<str>::from("KeyB")
+            }
+            KeyCode::KeyC => {
+                Arc::<str>::from("KeyC")
+            }
+            KeyCode::KeyD => {
+                Arc::<str>::from("KeyD")
+            }
+            KeyCode::KeyE => {
+                Arc::<str>::from("KeyE")
+            }
+            KeyCode::KeyF => {
+                Arc::<str>::from("KeyF")
+            }
+            KeyCode::KeyG => {
+                Arc::<str>::from("KeyG")
+            }
+            KeyCode::KeyH => {
+                Arc::<str>::from("KeyH")
+            }
+            KeyCode::KeyI => {
+                Arc::<str>::from("KeyI")
+            }
+            KeyCode::KeyJ => {
+                Arc::<str>::from("KeyJ")
+            }
+            KeyCode::KeyK => {
+                Arc::<str>::from("KeyK")
+            }
+            KeyCode::KeyL => {
+                Arc::<str>::from("KeyL")
+            }
+            KeyCode::KeyM => {
+                Arc::<str>::from("KeyM")
+            }
+            KeyCode::KeyN => {
+                Arc::<str>::from("KeyN")
+            }
+            KeyCode::KeyO => {
+                Arc::<str>::from("KeyO")
+            }
+            KeyCode::KeyP => {
+                Arc::<str>::from("KeyP")
+            }
+            KeyCode::KeyQ => {
+                Arc::<str>::from("KeyQ")
+            }
+            KeyCode::KeyR => {
+                Arc::<str>::from("KeyR")
+            }
+            KeyCode::KeyS => {
+                Arc::<str>::from("KeyS")
+            }
+            KeyCode::KeyT => {
+                Arc::<str>::from("KeyT")
+            }
+            KeyCode::KeyU => {
+                Arc::<str>::from("KeyU")
+            }
+            KeyCode::KeyV => {
+                Arc::<str>::from("KeyV")
+            }
+            KeyCode::KeyW => {
+                Arc::<str>::from("KeyW")
+            }
+            KeyCode::KeyX => {
+                Arc::<str>::from("KeyX")
+            }
+            KeyCode::KeyY => {
+                Arc::<str>::from("KeyY")
+            }
+            KeyCode::KeyZ => {
+                Arc::<str>::from("KeyZ")
+            }
+            KeyCode::Digit0 => {
+                Arc::<str>::from("Digit0")
+            }
+            KeyCode::Digit1 => {
+                Arc::<str>::from("Digit1")
+            }
+            KeyCode::Digit2 => {
+                Arc::<str>::from("Digit2")
+            }
+            KeyCode::Digit3 => {
+                Arc::<str>::from("Digit3")
+            }
+            KeyCode::Digit4 => {
+                Arc::<str>::from("Digit4")
+            }
+            KeyCode::Digit5 => {
+                Arc::<str>::from("Digit5")
+            }
+            KeyCode::Digit6 => {
+                Arc::<str>::from("Digit6")
+            }
+            KeyCode::Digit7 => {
+                Arc::<str>::from("Digit7")
+            }
+            KeyCode::Digit8 => {
+                Arc::<str>::from("Digit8")
+            }
+            KeyCode::Digit9 => {
+                Arc::<str>::from("Digit9")
+            }
+            KeyCode::ShiftLeft => {
+                Arc::<str>::from("ShiftLeft")
+            }
+            KeyCode::ShiftRight => {
+                Arc::<str>::from("ShiftRight")
+            }
+            KeyCode::ControlLeft => {
+                Arc::<str>::from("ControlLeft")
+            }
+            KeyCode::ControlRight => {
+                Arc::<str>::from("ControlRight")
+            }
+            KeyCode::Comma => {
+                Arc::<str>::from("Comma")
+            }
+        }
+    }
+
+}
+
+impl Resource for KeyCode {}
+impl BoringAnyCast for KeyCode { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for KeyCode { fn default() -> Self { KeyCode::ArrowLeft } }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MouseButton {
+    Left,
+    Right,
+    Middle,
+}
+
+impl std::fmt::Display for MouseButton {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+
+impl Resource for MouseButton {}
+impl BoringAnyCast for MouseButton { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for MouseButton { fn default() -> Self { MouseButton::Left } }
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ButtonInput<T> {
+    held: /* var */ HashSet<Arc<str>>,
+    just_pressed: /* var */ HashSet<Arc<str>>,
+    just_released: /* var */ HashSet<Arc<str>>,
+    pub _phantom: std::marker::PhantomData<fn() -> T>,
+}
+
+impl<T: Clone + std::fmt::Debug> std::fmt::Display for ButtonInput<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl<T: Clone + std::fmt::Debug> ButtonInput<T> {
+    pub fn new() -> Self {
+        ButtonInput {
+            held: HashSet::<Arc<str>>::new(),
+            just_pressed: HashSet::<Arc<str>>::new(),
+            just_released: HashSet::<Arc<str>>::new(),
+            _phantom: std::marker::PhantomData,
+        }
+    }
+
+    fn pressedKey(&self, key: Arc<str>) -> bool {
+        self.held.contains(&key.clone())
+    }
+
+    fn pressed(&self, key: T) -> bool {
+        self.held.contains(&Arc::<str>::from(Arc::<str>::from(format!("{:?}", key).as_str())))
+    }
+
+    fn justPressedKey(&self, key: Arc<str>) -> bool {
+        self.just_pressed.contains(&key.clone())
+    }
+
+    fn justPressed(&self, key: T) -> bool {
+        self.just_pressed.contains(&Arc::<str>::from(Arc::<str>::from(format!("{:?}", key).as_str())))
+    }
+
+    fn just_pressed(&self, key: T) -> bool {
+        self.just_pressed.contains(&Arc::<str>::from(Arc::<str>::from(format!("{:?}", key).as_str())))
+    }
+
+    fn justReleasedKey(&self, key: Arc<str>) -> bool {
+        self.just_released.contains(&key.clone())
+    }
+
+    fn justReleased(&self, key: T) -> bool {
+        self.just_released.contains(&Arc::<str>::from(Arc::<str>::from(format!("{:?}", key).as_str())))
+    }
+
+    fn just_released(&self, key: T) -> bool {
+        self.just_released.contains(&Arc::<str>::from(Arc::<str>::from(format!("{:?}", key).as_str())))
+    }
+
+    fn press__string(&mut self, key: Arc<str>) -> () {
+        if (!self.held.contains(&key.clone())) {
+            self.just_pressed.insert(key.clone());
+        }
+        self.held.insert(key.clone());
+    }
+
+    fn press__t(&mut self, key: T) -> () {
+        let k: Arc<str> = Arc::<str>::from(Arc::<str>::from(format!("{:?}", key).as_str()));
+        if (!self.held.contains(&k.clone())) {
+            self.just_pressed.insert(k.clone());
+        }
+        self.held.insert(k.clone());
+    }
+
+    fn release__string(&mut self, key: Arc<str>) -> () {
+        if self.held.contains(&key.clone()) {
+            self.held.remove(&key.clone());
+            self.just_released.insert(key.clone());
+        }
+    }
+
+    fn release__t(&mut self, key: T) -> () {
+        let k: Arc<str> = Arc::<str>::from(Arc::<str>::from(format!("{:?}", key).as_str()));
+        if self.held.contains(&k.clone()) {
+            self.held.remove(&k.clone());
+            self.just_released.insert(k.clone());
+        }
+    }
+
+    pub fn pressKey(&mut self, key: Arc<str>) -> () {
+        if (!self.held.contains(&key.clone())) {
+            self.just_pressed.insert(key.clone());
+        }
+        self.held.insert(key.clone());
+    }
+
+    pub fn releaseKey(&mut self, key: Arc<str>) -> () {
+        if self.held.contains(&key.clone()) {
+            self.held.remove(&key.clone());
+            self.just_released.insert(key.clone());
+        }
+    }
+
+    pub fn clearFrame(&mut self) -> () {
+        self.just_pressed.clear();
+        self.just_released.clear();
+    }
+
+    fn getPressed(&self) -> HashSet<Arc<str>> {
+        self.held.clone()
+    }
+
+    fn get_pressed(&self) -> HashSet<Arc<str>> {
+        self.held.clone()
+    }
+
+    fn getJustPressed(&self) -> HashSet<Arc<str>> {
+        self.just_pressed.clone()
+    }
+
+    fn get_just_pressed(&self) -> HashSet<Arc<str>> {
+        self.just_pressed.clone()
+    }
+
+}
+
+impl<T: Clone + std::fmt::Debug + Send + Sync + 'static> Resource for ButtonInput<T> {
+}
+
+impl<T> Default for ButtonInput<T> { fn default() -> Self { ButtonInput { held: Default::default(), just_pressed: Default::default(), just_released: Default::default(), _phantom: std::marker::PhantomData } } }
+
+impl<T: 'static> BoringAnyCast for ButtonInput<T> {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ButtonState {
+    Pressed,
+    Released,
+}
+
+impl std::fmt::Display for ButtonState {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+
+impl Resource for ButtonState {}
+impl BoringAnyCast for ButtonState { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for ButtonState { fn default() -> Self { ButtonState::Pressed } }
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct KeyboardInput {
+    pub state: ButtonState,
+    pub key_code: KeyCode,
+    pub text: Option<Arc<str>>,
+}
+
+impl std::fmt::Display for KeyboardInput {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl KeyboardInput {
+    pub fn new() -> Self {
+        KeyboardInput {
+            state: ButtonState::Pressed,
+            key_code: KeyCode::Space,
+            text: None,
+        }
+    }
+
+}
+
+impl Event for KeyboardInput {
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MessageReader<T> {
+    pub events: /* var */ Vec<T>,
+    pub _phantom: std::marker::PhantomData<fn() -> T>,
+}
+
+impl<T: Clone + std::fmt::Debug> std::fmt::Display for MessageReader<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl<T: Clone> MessageReader<T> {
+    pub fn new() -> Self {
+        MessageReader {
+            events: vec![],
+            _phantom: std::marker::PhantomData,
+        }
+    }
+
+    fn read(&self) -> Vec<T> {
+        self.events.clone()
+    }
+
+    fn push(&mut self, ev: T) -> () {
+        self.events.push(ev);
+    }
+
+    fn clear(&mut self) -> () {
+        self.events.clear();
+    }
+
+}
+
+impl<T: Clone + Send + Sync + 'static> Resource for MessageReader<T> {
+}
+
+impl<T> Default for MessageReader<T> { fn default() -> Self { MessageReader { events: Vec::new(), _phantom: std::marker::PhantomData } } }
+
+impl<T: 'static> BoringAnyCast for MessageReader<T> {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Handle<T> {
+    pub id: isize,
+    pub _phantom: std::marker::PhantomData<fn() -> T>,
+}
+
+impl<T: Clone + std::fmt::Debug> std::fmt::Display for Handle<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl<T: Clone> Handle<T> {
+    pub fn new() -> Self {
+        Handle {
+            id: 0,
+            _phantom: std::marker::PhantomData,
+        }
+    }
+
+}
+
+impl<T> Default for Handle<T> { fn default() -> Self { Handle { id: 0, _phantom: std::marker::PhantomData } } }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct AudioSource {
+    pub path: Arc<str>,
+}
+
+impl std::fmt::Display for AudioSource {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl AudioSource {
+    pub fn new() -> Self {
+        AudioSource {
+            path: Arc::<str>::from(""),
+        }
+    }
+
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AudioPlayer {
+    pub source: Handle<AudioSource>,
+}
+
+impl std::fmt::Display for AudioPlayer {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl AudioPlayer {
+    pub fn new() -> Self {
+        AudioPlayer {
+            source: Handle::<AudioSource> { id: 0, _phantom: std::marker::PhantomData },
+        }
+    }
+
+}
+
+impl Component for AudioPlayer {
+}
+
+impl BoringAnyCast for AudioPlayer {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct AssetServer {
+    next_handle: /* var */ isize,
+}
+
+impl std::fmt::Display for AssetServer {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl AssetServer {
+    pub fn new() -> Self {
+        AssetServer {
+            next_handle: 1,
+        }
+    }
+
+    fn load<T: Clone>(&self, path: Arc<str>) -> Handle<T> {
+        Handle::<T> { id: 1, _phantom: std::marker::PhantomData }
+    }
+
+}
+
+impl Resource for AssetServer {
+}
+
+impl BoringAnyCast for AssetServer {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Mesh {
+    pub kind: isize,
+    pub size_x: f32,
+    pub size_y: f32,
+    pub size_z: f32,
+}
+
+impl std::fmt::Display for Mesh {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Mesh {
+    pub fn new() -> Self {
+        Mesh {
+            kind: 0,
+            size_x: 1.0,
+            size_y: 1.0,
+            size_z: 1.0,
+        }
+    }
+
+}
+
+impl From<Circle> for Mesh {
+    fn from(c: Circle) -> Self { Mesh { kind: 0, size_x: c.radius, size_y: c.radius, size_z: c.radius } }
+}
+impl From<Cuboid> for Mesh {
+    fn from(c: Cuboid) -> Self { Mesh { kind: 1, size_x: c.half_x * 2.0, size_y: c.half_y * 2.0, size_z: c.half_z * 2.0 } }
+}
+impl From<Sphere> for Mesh {
+    fn from(s: Sphere) -> Self { Mesh { kind: 0, size_x: s.radius, size_y: s.radius, size_z: s.radius } }
+}
+impl From<Plane3d> for Mesh {
+    fn from(_p: Plane3d) -> Self { Mesh { kind: 2, size_x: 1.0, size_y: 0.0, size_z: 1.0 } }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Circle {
+    pub radius: f32,
+}
+
+impl std::fmt::Display for Circle {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Circle {
+    pub fn new() -> Self {
+        Circle {
+            radius: 0.5,
+        }
+    }
+
+    fn default() -> Circle {
+        Circle { radius: 0.5 }
+    }
+
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Cuboid {
+    pub half_x: f32,
+    pub half_y: f32,
+    pub half_z: f32,
+}
+
+impl std::fmt::Display for Cuboid {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Cuboid {
+    pub fn new(x_len: f32, y_len: f32, z_len: f32) -> Self {
+        Cuboid { half_x: (x_len / 2.0), half_y: (y_len / 2.0), half_z: (z_len / 2.0) }
+    }
+
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Sphere {
+    pub radius: f32,
+}
+
+impl std::fmt::Display for Sphere {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Sphere {
+    pub fn new(r: f32) -> Sphere {
+        Sphere { radius: r }
+    }
+
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlaneMeshBuilder {
+    pub width: f32,
+    pub depth: f32,
+}
+
+impl std::fmt::Display for PlaneMeshBuilder {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl PlaneMeshBuilder {
+    pub fn new() -> Self {
+        PlaneMeshBuilder {
+            width: 1.0,
+            depth: 1.0,
+        }
+    }
+
+    fn size(&self, x: f32, z: f32) -> Mesh {
+        Mesh { kind: 2, size_x: x, size_y: 0.0, size_z: z }
+    }
+
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Plane3d {
+    pub normal: Vec3,
+}
+
+impl std::fmt::Display for Plane3d {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Plane3d {
+    pub fn new() -> Self {
+        Plane3d {
+            normal: Vec3 { x: 0.0, y: 1.0, z: 0.0 },
+        }
+    }
+
+    fn mesh(&self) -> PlaneMeshBuilder {
+        PlaneMeshBuilder { width: 1.0, depth: 1.0 }
+    }
+
+    fn default() -> Plane3d {
+        Plane3d { normal: Vec3 { x: 0.0, y: 1.0, z: 0.0 } }
+    }
+
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct StandardMaterial {
+    pub base_color: Color,
+    pub metallic: f32,
+    pub perceptual_roughness: f32,
+}
+
+impl std::fmt::Display for StandardMaterial {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl StandardMaterial {
+    pub fn new() -> Self {
+        StandardMaterial {
+            base_color: Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 },
+            metallic: 0.0,
+            perceptual_roughness: 0.5,
+        }
+    }
+
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Mesh3d {
+    pub mesh: Handle<Mesh>,
+}
+
+impl std::fmt::Display for Mesh3d {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Mesh3d {
+    pub fn new() -> Self {
+        Mesh3d {
+            mesh: Handle::<Mesh> { id: 0, _phantom: std::marker::PhantomData },
+        }
+    }
+
+}
+
+impl Component for Mesh3d {
+}
+
+impl BoringAnyCast for Mesh3d {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MeshMaterial3d<M> {
+    pub material: Handle<M>,
+}
+
+impl<M: Clone + std::fmt::Debug> std::fmt::Display for MeshMaterial3d<M> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl<M: Clone> MeshMaterial3d<M> {
+    pub fn new() -> Self {
+        MeshMaterial3d {
+            material: Handle::<M> { id: 0, _phantom: std::marker::PhantomData },
+        }
+    }
+
+}
+
+impl<M: Clone + Send + Sync + 'static> Component for MeshMaterial3d<M> {
+}
+
+impl<M> Default for MeshMaterial3d<M> { fn default() -> Self { MeshMaterial3d { material: Handle::default() } } }
+
+impl<M: 'static> BoringAnyCast for MeshMaterial3d<M> {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PointLight {
+    pub shadow_maps_enabled: bool,
+    pub intensity: f32,
+    pub range: f32,
+    pub color: Color,
+}
+
+impl std::fmt::Display for PointLight {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl PointLight {
+    pub fn new() -> Self {
+        PointLight {
+            shadow_maps_enabled: false,
+            intensity: 100000.0,
+            range: 20.0,
+            color: Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 },
+        }
+    }
+
+}
+
+impl Component for PointLight {
+}
+
+impl BoringAnyCast for PointLight {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DirectionalLight {
+    pub illuminance: f32,
+    pub shadow_maps_enabled: bool,
+    pub color: Color,
+}
+
+impl std::fmt::Display for DirectionalLight {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl DirectionalLight {
+    pub fn new() -> Self {
+        DirectionalLight {
+            illuminance: 10000.0,
+            shadow_maps_enabled: false,
+            color: Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 },
+        }
+    }
+
+}
+
+impl Component for DirectionalLight {
+}
+
+impl BoringAnyCast for DirectionalLight {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct ColorMaterial {
+    pub color: Color,
+}
+
+impl std::fmt::Display for ColorMaterial {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl ColorMaterial {
+    pub fn new() -> Self {
+        ColorMaterial {
+            color: Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 },
+        }
+    }
+
+}
+
+impl From<Color> for ColorMaterial {
+    fn from(c: Color) -> Self { ColorMaterial { color: c } }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Assets<T> {
+    next_handle: /* var */ isize,
+    pub _phantom: std::marker::PhantomData<fn() -> T>,
+    pub items: std::collections::HashMap<isize, T>,
+}
+
+impl<T: Clone + std::fmt::Debug> std::fmt::Display for Assets<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl<T: Clone> Assets<T> {
+    pub fn new() -> Self {
+        Assets {
+            next_handle: 1,
+            _phantom: std::marker::PhantomData,
+            items: std::collections::HashMap::new(),
+        }
+    }
+
+    pub fn add<U: Into<T>>(&mut self, asset: U) -> Handle<T> {
+        let id = self.next_handle;
+        self.next_handle += 1;
+        self.items.insert(id, asset.into());
+        Handle { id, _phantom: std::marker::PhantomData }
+    }
+    pub fn get(&self, handle: &Handle<T>) -> Option<&T> {
+        self.items.get(&handle.id)
+    }
+    pub fn get_mut(&mut self, handle: &Handle<T>) -> Option<&mut T> {
+        self.items.get_mut(&handle.id)
+    }
+
+}
+
+impl<T: Clone + Send + Sync + 'static> Resource for Assets<T> {
+}
+
+impl<T> Default for Assets<T> { fn default() -> Self { Assets { next_handle: 1, items: std::collections::HashMap::new(), _phantom: std::marker::PhantomData } } }
+
+impl<T: 'static> BoringAnyCast for Assets<T> {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Mesh2d {
+    pub mesh: Handle<Mesh>,
+}
+
+impl std::fmt::Display for Mesh2d {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Mesh2d {
+    pub fn new() -> Self {
+        Mesh2d {
+            mesh: Handle::<Mesh> { id: 0, _phantom: std::marker::PhantomData },
+        }
+    }
+
+}
+
+impl Component for Mesh2d {
+}
+
+impl BoringAnyCast for Mesh2d {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MeshMaterial2d<M> {
+    pub material: Handle<M>,
+}
+
+impl<M: Clone + std::fmt::Debug> std::fmt::Display for MeshMaterial2d<M> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl<M: Clone> MeshMaterial2d<M> {
+    pub fn new() -> Self {
+        MeshMaterial2d {
+            material: Handle::<M> { id: 0, _phantom: std::marker::PhantomData },
+        }
+    }
+
+}
+
+impl<M: Clone + Send + Sync + 'static> Component for MeshMaterial2d<M> {
+}
+
+impl<M> Default for MeshMaterial2d<M> { fn default() -> Self { MeshMaterial2d { material: Handle::default() } } }
+
+impl<M: 'static> BoringAnyCast for MeshMaterial2d<M> {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum FontSize {
+    Px(f32),
+}
+
+impl std::fmt::Display for FontSize {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl FontSize {
+    fn value(&self) -> Option<f32> {
+        if let FontSize::Px(__fv) = self { return Some(__fv.clone()); }
+        None
+    }
+
+}
+
+impl Default for FontSize { fn default() -> Self { FontSize::Px(0.0) } }
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Val {
+    Px(f32),
+    Percent(f32),
+    Auto,
+}
+
+impl std::fmt::Display for Val {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Val {
+    fn value(&self) -> Option<f32> {
+        if let Val::Px(__fv) = self { return Some(__fv.clone()); }
+        if let Val::Percent(__fv) = self { return Some(__fv.clone()); }
+        None
+    }
+
+}
+
+impl Default for Val { fn default() -> Self { Val::Auto } }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PositionType {
+    Relative,
+    Absolute,
+}
+
+impl std::fmt::Display for PositionType {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+
+impl Resource for PositionType {}
+impl BoringAnyCast for PositionType { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for PositionType { fn default() -> Self { PositionType::Relative } }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct Text {
+    pub value: /* var */ Arc<str>,
+}
+
+impl std::fmt::Display for Text {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Text {
+    pub fn new(s: Arc<str>) -> Text {
+        Text { value: s.clone().clone() }
+    }
+
+}
+
+impl Component for Text {
+}
+
+impl BoringAnyCast for Text {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct TextSpan {
+    pub value: /* var */ Arc<str>,
+}
+
+impl std::fmt::Display for TextSpan {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl TextSpan {
+    pub fn new() -> Self {
+        TextSpan {
+            value: Arc::<str>::from(""),
+        }
+    }
+
+    fn default() -> TextSpan {
+        TextSpan { value: Arc::<str>::from("") }
+    }
+
+}
+
+impl Component for TextSpan {
+}
+
+impl BoringAnyCast for TextSpan {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TextFont {
+    pub font_size: FontSize,
+}
+
+impl std::fmt::Display for TextFont {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl TextFont {
+    pub fn new() -> Self {
+        TextFont {
+            font_size: FontSize::Px(20.0),
+        }
+    }
+
+}
+
+impl Component for TextFont {
+}
+
+impl BoringAnyCast for TextFont {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TextColor {
+    pub color: Color,
+}
+
+impl std::fmt::Display for TextColor {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl TextColor {
+    pub fn new() -> Self {
+        TextColor {
+            color: Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 },
+        }
+    }
+
+}
+
+impl Component for TextColor {
+}
+
+impl BoringAnyCast for TextColor {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Node {
+    pub position_type: PositionType,
+    pub top: Val,
+    pub left: Val,
+}
+
+impl std::fmt::Display for Node {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Node {
+    pub fn new() -> Self {
+        Node {
+            position_type: PositionType::Relative,
+            top: Val::Auto,
+            left: Val::Auto,
+        }
+    }
+
+}
+
+impl Component for Node {
+}
+
+impl BoringAnyCast for Node {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct TextRef {
+    pub pointee: /* var */ String,
+}
+
+impl std::fmt::Display for TextRef {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl TextRef {
+    pub fn new() -> Self {
+        TextRef {
+            pointee: String::new(),
+        }
+    }
+
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TextUiWriter {
+    pub spans: /* var */ HashMap<Arc<str>, Arc<str>>,
+}
+
+impl std::fmt::Display for TextUiWriter {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl TextUiWriter {
+    pub fn new() -> Self {
+        TextUiWriter {
+            spans: HashMap::new(),
+        }
+    }
+
+    fn text(&mut self, e: Entity, index: isize) -> TextRef {
+        TextRef::new()
+    }
+
+    fn setText(&mut self, e: &Entity, index: isize, val: Arc<str>) -> () {
+        let key: Arc<str> = Arc::<str>::from(Arc::<str>::from(format!("{}:{}", e.id, index).as_str()));
+        self.spans.insert(key.clone(), val.clone());
+    }
+
+}
+
+impl Resource for TextUiWriter {
+}
+
+impl BoringAnyCast for TextUiWriter {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct Children {
+    pub entities: /* var */ Vec<Entity>,
+}
+
+impl std::fmt::Display for Children {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Children {
+    pub fn new() -> Self {
+        Children {
+            entities: vec![],
+        }
+    }
+
+}
+
+impl Component for Children {
+}
+
+impl BoringAnyCast for Children {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct ChildOf {
+    pub parent: Entity,
+}
+
+impl std::fmt::Display for ChildOf {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl ChildOf {
+    pub fn new() -> Self {
+        ChildOf {
+            parent: Entity { id: 0, generation: 0 },
+        }
+    }
+
+}
+
+impl Component for ChildOf {
+}
+
+impl BoringAnyCast for ChildOf {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct Text2d {
+    pub value: /* var */ Arc<str>,
+}
+
+impl std::fmt::Display for Text2d {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Text2d {
+    pub fn new(s: Arc<str>) -> Text2d {
+        Text2d { value: s.clone().clone() }
+    }
+
+}
+
+impl Component for Text2d {
+}
+
+impl BoringAnyCast for Text2d {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Anchor {
+    pub value: Vec2,
+}
+
+impl std::fmt::Display for Anchor {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Anchor {
+    fn new(v: Vec2) -> Anchor {
+        Anchor { value: v.clone() }
+    }
+
+}
+
+impl Component for Anchor {
+}
+
+impl BoringAnyCast for Anchor {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Volume {
+    Linear(f32),
+}
+
+impl std::fmt::Display for Volume {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Volume {
+    fn value(&self) -> f32 {
+        match self {
+            Volume::Linear(v) => {
+                v.clone()
+            }
+        }
+    }
+
+}
+
+impl Default for Volume { fn default() -> Self { Volume::Linear(1.0) } }
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PlaybackSettings {
+    pub volume: /* var */ Volume,
+    pub speed: /* var */ f32,
+    pub spatial: /* var */ bool,
+}
+
+impl std::fmt::Display for PlaybackSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl PlaybackSettings {
+    pub fn new() -> Self {
+        PlaybackSettings {
+            volume: Volume::Linear(1.0),
+            speed: 1.0,
+            spatial: false,
+        }
+    }
+
+    fn withVolume(&self, v: Volume) -> PlaybackSettings {
+        PlaybackSettings { volume: v.clone(), speed: self.speed, spatial: self.spatial }
+    }
+
+    fn with_volume(&self, v: Volume) -> PlaybackSettings {
+        PlaybackSettings { volume: v.clone(), speed: self.speed, spatial: self.spatial }
+    }
+
+    fn withSpeed(&self, s: f32) -> PlaybackSettings {
+        PlaybackSettings { volume: self.volume.clone(), speed: s, spatial: self.spatial }
+    }
+
+    fn with_speed(&self, s: f32) -> PlaybackSettings {
+        PlaybackSettings { volume: self.volume.clone(), speed: s, spatial: self.spatial }
+    }
+
+    // type let DESPAWN: PlaybackSettings = PlaybackSettings { volume: Volume::Linear(1.0), speed: 1.0, spatial: false } — see static below
+
+    fn default() -> PlaybackSettings {
+        PlaybackSettings { volume: Volume::Linear(1.0), speed: 1.0, spatial: false }
+    }
+
+}
+
+impl Component for PlaybackSettings {
+}
+
+pub static PLAYBACKSETTINGS_DESPAWN: std::sync::LazyLock<PlaybackSettings> = std::sync::LazyLock::new(|| PlaybackSettings { volume: Volume::Linear(1.0), speed: 1.0, spatial: false });
+
+impl BoringAnyCast for PlaybackSettings {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct SpatialListener {
+    pub gap: f32,
+}
+
+impl std::fmt::Display for SpatialListener {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl SpatialListener {
+    fn new(gap: f32) -> SpatialListener {
+        SpatialListener { gap: gap }
+    }
+
+}
+
+impl Component for SpatialListener {
+}
+
+impl BoringAnyCast for SpatialListener {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Extent3d {
+    pub width: /* var */ u32,
+    pub height: /* var */ u32,
+    pub depth_or_array_layers: /* var */ u32,
+}
+
+impl std::fmt::Display for Extent3d {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Extent3d {
+    pub fn new() -> Self {
+        Extent3d {
+            width: 0,
+            height: 0,
+            depth_or_array_layers: 1,
+        }
+    }
+
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum TextureDimension {
+    D1,
+    D2,
+    D3,
+}
+
+impl std::fmt::Display for TextureDimension {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+
+impl Resource for TextureDimension {}
+impl BoringAnyCast for TextureDimension { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for TextureDimension { fn default() -> Self { TextureDimension::D1 } }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum TextureFormat {
+    Rgba8UnormSrgb,
+    Rgba8Unorm,
+}
+
+impl std::fmt::Display for TextureFormat {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+
+impl Resource for TextureFormat {}
+impl BoringAnyCast for TextureFormat { fn boring_as_any(&self) -> &dyn std::any::Any { self } }
+impl Default for TextureFormat { fn default() -> Self { TextureFormat::Rgba8UnormSrgb } }
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct RenderAssetUsages {
+    pub bits: isize,
+}
+
+impl std::fmt::Display for RenderAssetUsages {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl RenderAssetUsages {
+    pub fn new() -> Self {
+        RenderAssetUsages {
+            bits: 0,
+        }
+    }
+
+    fn default() -> RenderAssetUsages {
+        RenderAssetUsages { bits: 0 }
+    }
+
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
+pub struct Framebuffer {
+    pub width: /* var */ isize,
+    pub height: /* var */ isize,
+    pub pixels: /* var */ Vec<u32>,
+}
+
+impl std::fmt::Display for Framebuffer {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl Framebuffer {
+    pub fn new() -> Self {
+        Framebuffer {
+            width: 800,
+            height: 600,
+            pixels: vec![],
+        }
+    }
+
+    fn packColor(&self, c: &Color) -> u32 {
+        let r = (((c.r * 255.0) as f32).clamp((0.0 as f32), (255.0 as f32)) as u32);
+        let g = (((c.g * 255.0) as f32).clamp((0.0 as f32), (255.0 as f32)) as u32);
+        let b = (((c.b * 255.0) as f32).clamp((0.0 as f32), (255.0 as f32)) as u32);
+        let a = (((c.a * 255.0) as f32).clamp((0.0 as f32), (255.0 as f32)) as u32);
+        ((((a << 24) | (r << 16)) | (g << 8)) | b)
+    }
+
+    fn ensureSize(&mut self) -> () {
+        let needed = (self.width * self.height);
+        if (self.pixels.len() as isize != needed) {
+            self.pixels = vec![(4278190080i64 as u32); needed as usize];
+        }
+    }
+
+    fn clear(&mut self, c: Color) -> () {
+        self.ensureSize();
+        let packed = self.packColor(&c);
+        let mut i: isize = 0;
+        let total = (self.width * self.height);
+        while (i < total) {
+            self.pixels[(i) as usize] = packed.clone();
+            i = i.wrapping_add((1 as isize));
+        }
+    }
+
+    fn fillRect(&mut self, cx: f32, cy: f32, w: f32, h: f32, c: &Color) -> () {
+        self.ensureSize();
+        let packed = self.packColor(c);
+        let sx = (((self.width as f32) / 2.0) + cx);
+        let sy = (((self.height as f32) / 2.0) - cy);
+        let x0 = ((sx - (w / 2.0)) as isize).max(0);
+        let x1 = ((sx + (w / 2.0)) as isize).min(self.width);
+        let y0 = ((sy - (h / 2.0)) as isize).max(0);
+        let y1 = ((sy + (h / 2.0)) as isize).min(self.height);
+        let mut y: isize = y0;
+        while (y < y1) {
+            let row = y.wrapping_mul((self.width as isize));
+            let mut x: isize = x0;
+            while (x < x1) {
+                self.pixels[((row as isize).wrapping_add(x)) as usize] = packed.clone();
+                x = x.wrapping_add((1 as isize));
+            }
+            y = y.wrapping_add((1 as isize));
+        }
+    }
+
+    fn fillCircle(&mut self, cx: f32, cy: f32, radius: f32, c: &Color) -> () {
+        self.ensureSize();
+        let packed = self.packColor(c);
+        let sx = (((self.width as f32) / 2.0) + cx);
+        let sy = (((self.height as f32) / 2.0) - cy);
+        let x0 = ((sx - radius) as isize).max(0);
+        let x1 = (((sx + radius) + 1.0) as isize).min(self.width);
+        let y0 = ((sy - radius) as isize).max(0);
+        let y1 = (((sy + radius) + 1.0) as isize).min(self.height);
+        let r2 = (radius * radius);
+        let mut y: isize = y0;
+        while (y < y1) {
+            let dy = (((y as f32) + 0.5) - sy);
+            let row = y.wrapping_mul((self.width as isize));
+            let mut x: isize = x0;
+            while (x < x1) {
+                let dx = (((x as f32) + 0.5) - sx);
+                if (((dx * dx) + (dy * dy)) <= r2) {
+                    self.pixels[((row as isize).wrapping_add(x)) as usize] = packed.clone();
+                }
+                x = x.wrapping_add((1 as isize));
+            }
+            y = y.wrapping_add((1 as isize));
+        }
+    }
+
+    fn pixelAt(&self, x: isize, y: isize) -> u32 {
+        if ((((x < 0) || (x >= self.width)) || (y < 0)) || (y >= self.height)) {
+            return (0i64 as u32);
+        }
+        let idx = (y.wrapping_mul((self.width as isize)) as isize).wrapping_add(x);
+        if (idx >= self.pixels.len() as isize) {
+            return (0i64 as u32);
+        }
+        self.pixels[(idx) as usize].clone()
+    }
+
+    fn glyph5x7(&self, ch: Arc<str>) -> Vec<isize> {
+        match &*ch {
+            "0" => {
+                vec![14, 17, 19, 21, 25, 17, 14]
+            }
+            "1" => {
+                vec![4, 12, 4, 4, 4, 4, 14]
+            }
+            "2" => {
+                vec![14, 17, 1, 2, 4, 8, 31]
+            }
+            "3" => {
+                vec![31, 2, 4, 2, 1, 17, 14]
+            }
+            "4" => {
+                vec![2, 6, 10, 18, 31, 2, 2]
+            }
+            "5" => {
+                vec![31, 16, 30, 1, 1, 17, 14]
+            }
+            "6" => {
+                vec![6, 8, 16, 30, 17, 17, 14]
+            }
+            "7" => {
+                vec![31, 1, 2, 4, 8, 8, 8]
+            }
+            "8" => {
+                vec![14, 17, 17, 14, 17, 17, 14]
+            }
+            "9" => {
+                vec![14, 17, 17, 15, 1, 2, 12]
+            }
+            "A" | "a" => {
+                vec![14, 17, 17, 31, 17, 17, 17]
+            }
+            "B" | "b" => {
+                vec![30, 17, 17, 30, 17, 17, 30]
+            }
+            "C" | "c" => {
+                vec![14, 17, 16, 16, 16, 17, 14]
+            }
+            "D" | "d" => {
+                vec![28, 18, 17, 17, 17, 18, 28]
+            }
+            "E" | "e" => {
+                vec![31, 16, 16, 30, 16, 16, 31]
+            }
+            "F" | "f" => {
+                vec![31, 16, 16, 30, 16, 16, 16]
+            }
+            "G" | "g" => {
+                vec![14, 17, 16, 23, 17, 17, 15]
+            }
+            "H" | "h" => {
+                vec![17, 17, 17, 31, 17, 17, 17]
+            }
+            "I" | "i" => {
+                vec![14, 4, 4, 4, 4, 4, 14]
+            }
+            "J" | "j" => {
+                vec![7, 2, 2, 2, 2, 18, 12]
+            }
+            "K" | "k" => {
+                vec![17, 18, 20, 24, 20, 18, 17]
+            }
+            "L" | "l" => {
+                vec![16, 16, 16, 16, 16, 16, 31]
+            }
+            "M" | "m" => {
+                vec![17, 27, 21, 21, 17, 17, 17]
+            }
+            "N" | "n" => {
+                vec![17, 25, 21, 19, 17, 17, 17]
+            }
+            "O" | "o" => {
+                vec![14, 17, 17, 17, 17, 17, 14]
+            }
+            "P" | "p" => {
+                vec![30, 17, 17, 30, 16, 16, 16]
+            }
+            "Q" | "q" => {
+                vec![14, 17, 17, 17, 21, 18, 13]
+            }
+            "R" | "r" => {
+                vec![30, 17, 17, 30, 20, 18, 17]
+            }
+            "S" | "s" => {
+                vec![15, 16, 16, 14, 1, 1, 30]
+            }
+            "T" | "t" => {
+                vec![31, 4, 4, 4, 4, 4, 4]
+            }
+            "U" | "u" => {
+                vec![17, 17, 17, 17, 17, 17, 14]
+            }
+            "V" | "v" => {
+                vec![17, 17, 17, 17, 17, 10, 4]
+            }
+            "W" | "w" => {
+                vec![17, 17, 17, 21, 21, 27, 17]
+            }
+            "X" | "x" => {
+                vec![17, 17, 10, 4, 10, 17, 17]
+            }
+            "Y" | "y" => {
+                vec![17, 17, 10, 4, 4, 4, 4]
+            }
+            "Z" | "z" => {
+                vec![31, 1, 2, 4, 8, 16, 31]
+            }
+            ":" => {
+                vec![0, 4, 4, 0, 4, 4, 0]
+            }
+            "." => {
+                vec![0, 0, 0, 0, 0, 4, 4]
+            }
+            "-" => {
+                vec![0, 0, 0, 14, 0, 0, 0]
+            }
+            "!" => {
+                vec![4, 4, 4, 4, 4, 0, 4]
+            }
+            "+" => {
+                vec![0, 4, 4, 31, 4, 4, 0]
+            }
+            "=" => {
+                vec![0, 0, 31, 0, 31, 0, 0]
+            }
+            "(" => {
+                vec![2, 4, 8, 8, 8, 4, 2]
+            }
+            ")" => {
+                vec![8, 4, 2, 2, 2, 4, 8]
+            }
+            "/" => {
+                vec![1, 2, 2, 4, 8, 8, 16]
+            }
+            _ => {
+                vec![0, 0, 0, 0, 0, 0, 0]
+            }
+        }
+    }
+
+    fn drawText(&mut self, x: isize, y: isize, text: Arc<str>, c: &Color, scale: isize) -> () {
+        self.ensureSize();
+        let packed = self.packColor(c);
+        let s = scale.max(1);
+        let mut cx: isize = x;
+        for ch in text.chars().map(|c| Arc::<str>::from(c.to_string())).collect::<Vec<Arc<str>>>().into_iter() {
+            let rows = self.glyph5x7(ch.clone());
+            let mut ry: isize = 0;
+            while (ry < 7) {
+                let bits = rows[(ry) as usize].clone();
+                let mut rx: isize = 0;
+                while (rx < 5) {
+                    let mask = (1 << (4 as isize).wrapping_sub(rx));
+                    if ((bits & mask) != 0) {
+                        let mut sy: isize = 0;
+                        while (sy < s) {
+                            let py = (y.wrapping_add((ry.wrapping_mul((s as isize)) as isize)) as isize).wrapping_add(sy);
+                            if ((py >= 0) && (py < self.height)) {
+                                let mut sx: isize = 0;
+                                while (sx < s) {
+                                    let px = (cx.wrapping_add((rx.wrapping_mul((s as isize)) as isize)) as isize).wrapping_add(sx);
+                                    if ((px >= 0) && (px < self.width)) {
+                                        self.pixels[(((py * self.width) + px)) as usize] = packed.clone();
+                                    }
+                                    sx = sx.wrapping_add((1 as isize));
+                                }
+                            }
+                            sy = sy.wrapping_add((1 as isize));
+                        }
+                    }
+                    rx = rx.wrapping_add((1 as isize));
+                }
+                ry = ry.wrapping_add((1 as isize));
+            }
+            cx = cx.wrapping_add(((6 * s) as isize));
+        }
+    }
+
+}
+
+impl Resource for Framebuffer {
+}
+
+impl BoringAnyCast for Framebuffer {
+    fn boring_as_any(&self) -> &dyn std::any::Any { self }
+}
+
+#[derive(Clone)]
+pub struct World {
+    next_id: /* var */ isize,
+    tick: /* var */ isize,
+    generations: /* var */ Vec<isize>,
+    alive: /* var */ Vec<bool>,
+    components: /* var */ Vec<HashMap<Arc<str>, Arc<dyn Component>>>,
+    added_ticks: /* var */ Vec<HashMap<Arc<str>, isize>>,
+    changed_ticks: /* var */ Vec<HashMap<Arc<str>, isize>>,
+    resources: /* var */ HashMap<Arc<str>, Arc<dyn Resource>>,
+    free_ids: /* var */ Vec<isize>,
+}
+
+impl World {
+    pub fn new() -> Self {
+        World {
+            next_id: 0,
+            tick: 1,
+            generations: vec![],
+            alive: vec![],
+            components: vec![],
+            added_ticks: vec![],
+            changed_ticks: vec![],
+            resources: HashMap::new(),
+            free_ids: vec![],
+        }
+    }
+
+    pub fn spawnEmpty(&mut self) -> Entity {
+        if (!self.free_ids.is_empty()) {
+            let idx = self.free_ids[((self.free_ids.len() as isize - 1)) as usize].clone();
+            self.free_ids = self.free_ids[(0) as usize..((self.free_ids.len() as isize - 1)) as usize].iter().cloned().collect::<Vec<_>>();
+            let r#gen = self.generations[(idx) as usize].clone();
+            self.alive[(idx) as usize] = true;
+            self.components[(idx) as usize] = HashMap::new();
+            self.added_ticks[(idx) as usize] = HashMap::new();
+            self.changed_ticks[(idx) as usize] = HashMap::new();
+            return Entity { id: idx, generation: r#gen };
+        }
+        let idx = self.next_id;
+        self.next_id += 1;
+        self.generations.push(0);
+        self.alive.push(true);
+        self.components.push(HashMap::new());
+        self.added_ticks.push(HashMap::new());
+        self.changed_ticks.push(HashMap::new());
+        Entity { id: idx, generation: 0 }
+    }
+
+    pub fn isAlive(&self, e: &Entity) -> bool {
+        if ((e.id < 0) || (e.id >= self.alive.len() as isize)) {
+            return false;
+        }
+        (self.alive[(e.id) as usize].clone() && (self.generations[(e.id) as usize].clone() == e.generation))
+    }
+
+    pub fn despawn(&mut self, e: &Entity) -> () {
+        if (!self.isAlive(e)) {
+            return;
+        }
+        self.alive[(e.id) as usize] = false;
+        self.generations[(e.id) as usize] += 1;
+        self.components[(e.id) as usize] = HashMap::new();
+        self.added_ticks[(e.id) as usize] = HashMap::new();
+        self.changed_ticks[(e.id) as usize] = HashMap::new();
+        self.free_ids.push(e.id);
+    }
+
+    pub fn insertComponent(&mut self, e: &Entity, type_name: Arc<str>, comp: Arc<dyn Component>) -> () {
+        if (!self.isAlive(e)) {
+            return;
+        }
+        let already = self.components[(e.id) as usize].clone().contains_key(&*type_name);
+        self.components[(e.id) as usize].insert(type_name.clone(), comp.clone());
+        if (!already) {
+            self.added_ticks[(e.id) as usize].insert(type_name.clone(), self.tick);
+        }
+        self.changed_ticks[(e.id) as usize].insert(type_name.clone(), self.tick);
+    }
+
+    fn removeComponent(&mut self, e: &Entity, type_name: Arc<str>) -> () {
+        if (!self.isAlive(e)) {
+            return;
+        }
+        self.components[(e.id) as usize].clone().remove(&*type_name);
+        self.added_ticks[(e.id) as usize].clone().remove(&*type_name);
+        self.changed_ticks[(e.id) as usize].clone().remove(&*type_name);
+    }
+
+    fn hasComponent(&self, e: &Entity, type_name: Arc<str>) -> bool {
+        if (!self.isAlive(e)) {
+            return false;
+        }
+        self.components[(e.id) as usize].clone().contains_key(&*type_name)
+    }
+
+    pub fn getComponent(&self, e: &Entity, type_name: Arc<str>) -> Option<Arc<dyn Component>> {
+        if (!self.isAlive(e)) {
+            return None;
+        }
+        self.components[(e.id) as usize].clone().get(&*type_name).cloned()
+    }
+
+    fn markChanged(&mut self, e: &Entity, type_name: Arc<str>) -> () {
+        if (!self.isAlive(e)) {
+            return;
+        }
+        if self.components[(e.id) as usize].clone().contains_key(&*type_name) {
+            self.changed_ticks[(e.id) as usize].insert(type_name.clone(), self.tick);
+        }
+    }
+
+    fn isAdded(&self, e: &Entity, type_name: Arc<str>) -> bool {
+        if (!self.isAlive(e)) {
+            return false;
+        }
+        match self.added_ticks[(e.id) as usize].clone().get(&*type_name).cloned() {
+            Some(t) => {
+                (t == self.tick)
+            }
+            None => {
+                false
+            }
+        }
+    }
+
+    fn isChanged(&self, e: &Entity, type_name: Arc<str>) -> bool {
+        if (!self.isAlive(e)) {
+            return false;
+        }
+        match self.changed_ticks[(e.id) as usize].clone().get(&*type_name).cloned() {
+            Some(t) => {
+                (t == self.tick)
+            }
+            None => {
+                false
+            }
+        }
+    }
+
+    pub fn queryEntities(&self, with_types: &Vec<Arc<str>>, without_types: &Vec<Arc<str>>) -> Vec<Entity> {
+        let mut result: Vec<Entity> = vec![];
+        let mut i: isize = 0;
+        while (i < self.alive.len() as isize) {
+            if self.alive[(i) as usize].clone() {
+                let mut ok: bool = true;
+                for t in with_types.iter().cloned() {
+                    if (!self.components[(i) as usize].clone().contains_key(&*t)) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if ok {
+                    for t in without_types.iter().cloned() {
+                        if self.components[(i) as usize].clone().contains_key(&*t) {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+                if ok {
+                    result.push(Entity { id: i, generation: self.generations[(i) as usize].clone() });
+                }
+            }
+            i = i.wrapping_add((1 as isize));
+        }
+        result
+    }
+
+    pub fn insertResource(&mut self, name: Arc<str>, res: Arc<dyn Resource>) -> () {
+        self.resources.insert(name.clone(), res.clone());
+    }
+
+    pub fn getResource(&self, name: Arc<str>) -> Option<Arc<dyn Resource>> {
+        self.resources.get(&*name).cloned()
+    }
+
+    fn hasResource(&self, name: Arc<str>) -> bool {
+        self.resources.contains_key(&*name)
+    }
+
+    pub fn advanceTick(&mut self) -> () {
+        self.tick += 1;
+    }
+
+    fn entityCount(&self) -> isize {
+        let mut count: isize = 0;
+        for a in self.alive.iter().cloned() {
+            if a {
+                count = count.wrapping_add((1 as isize));
+            }
+        }
+        count
+    }
+
+}
+
+#[derive(Clone)]
+pub struct PendingInsert {
+    pub entity: Entity,
+    pub type_name: Arc<str>,
+    pub component: Arc<dyn Component>,
+}
+
+impl PendingInsert {
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct PendingRemove {
+    pub entity: Entity,
+    pub type_name: Arc<str>,
+}
+
+impl std::fmt::Display for PendingRemove {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl PendingRemove {
+}
+
+#[derive(Clone)]
+pub struct Commands {
+    pending_despawns: /* var */ Vec<Entity>,
+    pending_inserts: /* var */ Vec<PendingInsert>,
+    pending_removes: /* var */ Vec<PendingRemove>,
+}
+
+impl Commands {
+    pub fn new() -> Self {
+        Commands {
+            pending_despawns: vec![],
+            pending_inserts: vec![],
+            pending_removes: vec![],
+        }
+    }
+
+    pub fn despawn(&mut self, e: &Entity) -> () {
+        self.pending_despawns.push(e.clone());
+    }
+
+    fn insert(&mut self, e: Entity, type_name: Arc<str>, comp: Arc<dyn Component>) -> () {
+        self.pending_inserts.push(PendingInsert { entity: e.clone(), type_name: type_name.clone().clone(), component: Arc::clone(&comp) });
+    }
+
+    fn remove(&mut self, e: Entity, type_name: Arc<str>) -> () {
+        self.pending_removes.push(PendingRemove { entity: e.clone(), type_name: type_name.clone().clone() });
+    }
+
+    fn apply(&mut self, world: &mut World) -> () {
+        for ins in self.pending_inserts.iter().cloned() {
+            world.insertComponent(&ins.entity, ins.type_name.clone(), ins.component.clone());
+        }
+        for rem in self.pending_removes.iter().cloned() {
+            world.removeComponent(&rem.entity, rem.type_name.clone());
+        }
+        for e in self.pending_despawns.iter().cloned() {
+            world.despawn(&e);
+        }
+        self.pending_inserts = vec![];
+        self.pending_removes = vec![];
+        self.pending_despawns = vec![];
+    }
+
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Schedule {
+    Startup,
+    FixedUpdate,
+    Update,
+    PostUpdate,
+}
+
+impl std::fmt::Display for Schedule {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+
+#[derive(Clone)]
+pub struct App {
+    pub world: /* var */ World,
+    pub startup_ran: /* var */ bool,
+    pub max_frames: /* var */ isize,
+}
+
+impl App {
+    pub fn new() -> Self {
+        App {
+            world: World { next_id: 0, tick: 1, generations: vec![], alive: vec![], components: vec![], added_ticks: vec![], changed_ticks: vec![], resources: HashMap::new(), free_ids: vec![] },
+            startup_ran: false,
+            max_frames: 1,
+        }
+    }
+
+    fn beginFrame(&mut self) -> () {
+        if (!self.startup_ran) {
+            self.startup_ran = true;
+        }
+    }
+
+    fn endFrame(&mut self) -> () {
+        self.world.advanceTick();
+    }
+
+    pub fn insert_resource<T: Resource + 'static>(&mut self, res: T) {
+        let full = std::any::type_name::<T>();
+        let short = full.rsplit("::").next().unwrap_or(full);
+        let base = short.split('<').next().unwrap_or(short);
+        self.world.insertResource(Arc::<str>::from(base), Arc::new(res) as Arc<dyn Resource>);
+    }
+
+}
+

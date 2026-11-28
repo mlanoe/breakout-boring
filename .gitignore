@@ -1,2 +1,6 @@
 /target
 .DS_Store
+# Generated Rust projects from `boring build`
+boring/*_rust/
+boring/*_rust_*/
+*.ppm
