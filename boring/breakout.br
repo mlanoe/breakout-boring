@@ -110,30 +110,24 @@ let BACKGROUND_COLOR = Color.srgb(0.9, 0.9, 0.9)
 # generated `Display` impl fails to compile (`doesn't implement
 # std::fmt::Debug`).
 
-@component
 pub data Paddle:
     pass
 
-@component
 pub data Ball:
     pass
 
-@component
 pub data Brick:
     pass
 
 # `Default` is automatically derived for unit components.
-@component
 pub data Collider:
     pass
 
-# `@require(Sprite, Transform, Collider)` stacks on top of `@component`.
+# `@require(Sprite, Transform, Collider)` stacks on top of inferred components.
 @require(Sprite, Transform, Collider)
-@component
 pub data Wall:
     pass
 
-@component
 pub data ScoreboardUi:
     pass
 
@@ -145,7 +139,6 @@ pub struct BallCollided as Event, Debug:
 # `Transform`/`Vec2`/`Vec3` (`f32`) exactly, so no cast is ever needed at a
 # Rust/Bevy boundary.
 
-@component
 pub data Velocity:
     pub float32 x
     pub float32 y
@@ -346,7 +339,6 @@ pub def load_collision_sound(mut Commands commands, AssetServer asset_server):
     let handle = asset_server.load("sounds/breakout_collision.ogg")
     commands.insert_resource(CollisionSound(handle = handle))
 
-@schedule(Startup)
 let paddle = Entity(
     Sprite.from_color(PADDLE_COLOR, Vec2.ONE),
     Transform(translation = [0.0, BOTTOM_WALL + GAP_BETWEEN_PADDLE_AND_FLOOR, 0.0], scale = PADDLE_SIZE.extend(1.0), _),
@@ -357,7 +349,6 @@ let paddle = Entity(
 # `::new()` — used to emit the invalid `Mesh2d::new(...)` (task_306c80f5).
 # Fixed on `main` now (confirmed with a real `cargo build` against bevy),
 # the literal call form below is what unblocked this system entirely.
-@schedule(Startup)
 let ball = Entity(
     Mesh2d(Asset.add(Circle.default())),
     MeshMaterial2d(Asset.add(BALL_COLOR)),
@@ -365,13 +356,9 @@ let ball = Entity(
     Ball(),
     Velocity(x = 0.0, y = 0.0))
 
-@schedule(Startup)
 let left_wall = Entity(wall_bundle(WallLocation.Left))
-@schedule(Startup)
 let right_wall = Entity(wall_bundle(WallLocation.Right))
-@schedule(Startup)
 let bottom_wall = Entity(wall_bundle(WallLocation.Bottom))
-@schedule(Startup)
 let top_wall = Entity(wall_bundle(WallLocation.Top))
 
 @schedule(Startup)
@@ -502,7 +489,6 @@ let SCORE_COLOR = Color.srgb(1.0, 0.5, 0.5)
 # error (`unexpected token in expression: Indent`); Boring doesn't
 # support that continuation shape, unlike Python's implicit parenthesized
 # line continuation.
-@schedule(Startup)
 let scoreboard = Entity(
     Text.new("Score: "),
     TextFont(font_size = SCOREBOARD_FONT_SIZE, _),
