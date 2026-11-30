@@ -1011,10 +1011,10 @@ pub fn __boring_spawn_startup_entities(__world: &mut World) {
     let __e_right_wall = { let __e = __world.spawnEmpty(); let __bundle = wall_bundle(&WallLocation::Right); __world.insertComponent(&__e, Arc::<str>::from("Wall"), (Arc::new(__bundle.0) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(__bundle.1) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(__bundle.2) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __e };
     let res_right_wall = Res_right_wall(__e_right_wall.clone());
     __world.insertResource(Arc::<str>::from("Res_right_wall"), Arc::new(res_right_wall.clone()) as Arc<dyn Resource>);
-    let __e_bottom_wall = { let __e = __world.spawnEmpty(); let __bundle = wall_bundle(&WallLocation::Bottom); __world.insertComponent(&__e, Arc::<str>::from("Wall"), (Arc::new(__bundle.0) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(__bundle.1) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(__bundle.2) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __e };
+    let __e_bottom_wall = { let __e = __world.spawnEmpty(); let __bundle = wall_bundle(&WallLocation::Bottom); __world.insertComponent(&__e, Arc::<str>::from("Wall"), (Arc::new(__bundle.0) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(__bundle.1) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(__bundle.2) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __e };
     let res_bottom_wall = Res_bottom_wall(__e_bottom_wall.clone());
     __world.insertResource(Arc::<str>::from("Res_bottom_wall"), Arc::new(res_bottom_wall.clone()) as Arc<dyn Resource>);
-    let __e_top_wall = { let __e = __world.spawnEmpty(); let __bundle = wall_bundle(&WallLocation::Top); __world.insertComponent(&__e, Arc::<str>::from("Wall"), (Arc::new(__bundle.0) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(__bundle.1) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(__bundle.2) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __e };
+    let __e_top_wall = { let __e = __world.spawnEmpty(); let __bundle = wall_bundle(&WallLocation::Top); __world.insertComponent(&__e, Arc::<str>::from("Wall"), (Arc::new(__bundle.0) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Sprite"), (Arc::new(__bundle.1) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Transform"), (Arc::new(__bundle.2) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Collider"), (Arc::new(Collider {}) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Visibility"), (Arc::new(Visibility::default()) as Arc<dyn Component>)); __e };
     let res_top_wall = Res_top_wall(__e_top_wall.clone());
     __world.insertResource(Arc::<str>::from("Res_top_wall"), Arc::new(res_top_wall.clone()) as Arc<dyn Resource>);
     let __e_scoreboard = { let __e = __world.spawnEmpty(); __world.insertComponent(&__e, Arc::<str>::from("Text"), (Arc::new(Text::new(Arc::<str>::from("Score: "))) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("TextFont"), (Arc::new(TextFont { font_size: SCOREBOARD_FONT_SIZE.clone(), ..Default::default() }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("TextColor"), (Arc::new(TextColor { color: TEXT_COLOR }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("ScoreboardUi"), (Arc::new(ScoreboardUi {}) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("Node"), (Arc::new(Node { position_type: PositionType::Absolute, top: SCOREBOARD_TEXT_PADDING.clone(), left: SCOREBOARD_TEXT_PADDING.clone(), ..Default::default() }) as Arc<dyn Component>)); let mut __child_list: Vec<Entity> = Vec::new(); let __child_e = { let __e = __world.spawnEmpty(); __world.insertComponent(&__e, Arc::<str>::from("TextSpan"), (Arc::new(TextSpan::default()) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("TextFont"), (Arc::new(TextFont { font_size: SCOREBOARD_FONT_SIZE.clone(), ..Default::default() }) as Arc<dyn Component>)); __world.insertComponent(&__e, Arc::<str>::from("TextColor"), (Arc::new(TextColor { color: SCORE_COLOR }) as Arc<dyn Component>)); __e }; __world.insertComponent(&__child_e, Arc::<str>::from("ChildOf"), (Arc::new(ChildOf { parent: __e.clone() }) as Arc<dyn Component>)); __child_list.push(__child_e); __world.insertComponent(&__e, Arc::<str>::from("Children"), (Arc::new(Children { entities: __child_list }) as Arc<dyn Component>)); __e };
@@ -1427,7 +1427,7 @@ fn main() {
     run_ecs_window(&mut app);
 }
 
-// ─── module: ecs ───
+// ─── module: ecs_world ───
 pub trait BoringAnyCast {
     fn boring_as_any(&self) -> &dyn std::any::Any;
 }
@@ -1439,20 +1439,6 @@ pub trait Resource: BoringAnyCast + Send + Sync {
 }
 
 pub trait Event: Send + Sync {
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct On<E> {
-    pub event: E,
-}
-
-impl<E: Clone + std::fmt::Debug> std::fmt::Display for On<E> {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "{:?}", self)
-    }
-}
-
-impl<E: Clone> On<E> {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Hash)]
@@ -1483,6 +1469,312 @@ impl Entity {
         ((self.id == other.id) && (self.generation == other.generation))
     }
 
+}
+
+#[derive(Clone)]
+pub struct World {
+    next_id: /* var */ isize,
+    tick: /* var */ isize,
+    generations: /* var */ Vec<isize>,
+    alive: /* var */ Vec<bool>,
+    components: /* var */ Vec<HashMap<Arc<str>, Arc<dyn Component>>>,
+    actor_components: /* var */ Vec<HashMap<Arc<str>, Arc<std::sync::Mutex<Box<dyn Component>>>>>,
+    added_ticks: /* var */ Vec<HashMap<Arc<str>, isize>>,
+    changed_ticks: /* var */ Vec<HashMap<Arc<str>, isize>>,
+    resources: /* var */ HashMap<Arc<str>, Arc<dyn Resource>>,
+    free_ids: /* var */ Vec<isize>,
+    pending_free_ids: /* var */ Vec<isize>,
+}
+
+impl World {
+    pub fn new() -> Self {
+        World {
+            next_id: 0,
+            tick: 1,
+            generations: vec![],
+            alive: vec![],
+            components: vec![],
+            actor_components: vec![],
+            added_ticks: vec![],
+            changed_ticks: vec![],
+            resources: HashMap::new(),
+            free_ids: vec![],
+            pending_free_ids: vec![],
+        }
+    }
+
+    pub fn spawnEmpty(&mut self) -> Entity {
+        if (!self.free_ids.is_empty()) {
+            let idx = self.free_ids[((self.free_ids.len() as isize - 1)) as usize].clone();
+            self.free_ids = self.free_ids[(0) as usize..((self.free_ids.len() as isize - 1)) as usize].iter().cloned().collect::<Vec<_>>();
+            let r#gen = self.generations[(idx) as usize].clone();
+            self.alive[(idx) as usize] = true;
+            self.components[(idx) as usize] = HashMap::new();
+            self.actor_components[(idx) as usize] = HashMap::new();
+            self.added_ticks[(idx) as usize] = HashMap::new();
+            self.changed_ticks[(idx) as usize] = HashMap::new();
+            return Entity { id: idx, generation: r#gen };
+        }
+        let idx = self.next_id;
+        self.next_id += 1;
+        self.generations.push(0);
+        self.alive.push(true);
+        self.components.push(HashMap::new());
+        self.actor_components.push(HashMap::new());
+        self.added_ticks.push(HashMap::new());
+        self.changed_ticks.push(HashMap::new());
+        Entity { id: idx, generation: 0 }
+    }
+
+    pub fn isAlive(&self, e: &Entity) -> bool {
+        if ((e.id < 0) || (e.id >= self.alive.len() as isize)) {
+            return false;
+        }
+        (self.alive[(e.id) as usize].clone() && (self.generations[(e.id) as usize].clone() == e.generation))
+    }
+
+    pub fn entityAt(&self, id: isize) -> Option<Entity> {
+        if ((id < 0) || (id >= self.alive.len() as isize)) {
+            return None;
+        }
+        if (!self.alive[(id) as usize].clone()) {
+            return None;
+        }
+        Some(Entity { id: id, generation: self.generations[(id) as usize].clone() })
+    }
+
+    fn retireEntity(&mut self, e: &Entity) -> bool {
+        if (!self.isAlive(e)) {
+            return false;
+        }
+        self.alive[(e.id) as usize] = false;
+        self.generations[(e.id) as usize] += 1;
+        self.components[(e.id) as usize] = HashMap::new();
+        self.actor_components[(e.id) as usize] = HashMap::new();
+        self.added_ticks[(e.id) as usize] = HashMap::new();
+        self.changed_ticks[(e.id) as usize] = HashMap::new();
+        true
+    }
+
+    pub fn despawn(&mut self, e: &Entity) -> () {
+        if self.retireEntity(e) {
+            self.free_ids.push(e.id);
+        }
+    }
+
+    pub fn despawnDeferred(&mut self, e: &Entity) -> () {
+        if self.retireEntity(e) {
+            self.pending_free_ids.push(e.id);
+        }
+    }
+
+    pub fn flushFreeIds(&mut self) -> () {
+        for id in self.pending_free_ids.iter().cloned() {
+            self.free_ids.push(id);
+        }
+        self.pending_free_ids = vec![];
+    }
+
+    fn recordComponentTicks(&mut self, id: isize, type_name: Arc<str>, already: bool) -> () {
+        if (!already) {
+            self.added_ticks[(id) as usize].insert(type_name.clone(), self.tick);
+        }
+        self.changed_ticks[(id) as usize].insert(type_name.clone(), self.tick);
+    }
+
+    pub fn insertComponent(&mut self, e: &Entity, type_name: Arc<str>, comp: Arc<dyn Component>) -> () {
+        if (!self.isAlive(e)) {
+            return;
+        }
+        let already = self.components[(e.id) as usize].clone().contains_key(&*type_name);
+        self.components[(e.id) as usize].insert(type_name.clone(), comp.clone());
+        self.recordComponentTicks(e.id, type_name.clone(), already);
+    }
+
+    pub fn insertActorComponent(&mut self, e: &Entity, type_name: Arc<str>, comp: &Arc<std::sync::Mutex<Box<dyn Component>>>) -> () {
+        if (!self.isAlive(e)) {
+            return;
+        }
+        let already = self.actor_components[(e.id) as usize].clone().contains_key(&*type_name);
+        self.actor_components[(e.id) as usize].insert(type_name.clone(), comp.clone());
+        self.recordComponentTicks(e.id, type_name.clone(), already);
+    }
+
+    pub fn removeComponent(&mut self, e: &Entity, type_name: Arc<str>) -> () {
+        if (!self.isAlive(e)) {
+            return;
+        }
+        self.components[(e.id) as usize].clone().remove(&*type_name);
+        if (!self.actor_components[(e.id) as usize].clone().contains_key(&*type_name)) {
+            self.added_ticks[(e.id) as usize].clone().remove(&*type_name);
+            self.changed_ticks[(e.id) as usize].clone().remove(&*type_name);
+        }
+    }
+
+    pub fn removeActorComponent(&mut self, e: &Entity, type_name: Arc<str>) -> () {
+        if (!self.isAlive(e)) {
+            return;
+        }
+        self.actor_components[(e.id) as usize].clone().remove(&*type_name);
+        if (!self.components[(e.id) as usize].clone().contains_key(&*type_name)) {
+            self.added_ticks[(e.id) as usize].clone().remove(&*type_name);
+            self.changed_ticks[(e.id) as usize].clone().remove(&*type_name);
+        }
+    }
+
+    pub fn hasComponent(&self, e: &Entity, type_name: Arc<str>) -> bool {
+        if (!self.isAlive(e)) {
+            return false;
+        }
+        (self.components[(e.id) as usize].clone().contains_key(&*type_name) || self.actor_components[(e.id) as usize].clone().contains_key(&*type_name))
+    }
+
+    pub fn hasActorComponent(&self, e: &Entity, type_name: Arc<str>) -> bool {
+        if (!self.isAlive(e)) {
+            return false;
+        }
+        self.actor_components[(e.id) as usize].clone().contains_key(&*type_name)
+    }
+
+    pub fn getComponent(&self, e: &Entity, type_name: Arc<str>) -> Option<Arc<dyn Component>> {
+        if (!self.isAlive(e)) {
+            return None;
+        }
+        self.components[(e.id) as usize].clone().get(&*type_name).cloned()
+    }
+
+    pub fn getActorComponent(&self, e: &Entity, type_name: Arc<str>) -> Option<Arc<std::sync::Mutex<Box<dyn Component>>>> {
+        if (!self.isAlive(e)) {
+            return None;
+        }
+        self.actor_components[(e.id) as usize].clone().get(&*type_name).cloned()
+    }
+
+    pub fn markChanged(&mut self, e: &Entity, type_name: Arc<str>) -> () {
+        if (!self.isAlive(e)) {
+            return;
+        }
+        if (self.components[(e.id) as usize].clone().contains_key(&*type_name) || self.actor_components[(e.id) as usize].clone().contains_key(&*type_name)) {
+            self.changed_ticks[(e.id) as usize].insert(type_name.clone(), self.tick);
+        }
+    }
+
+    fn isAdded(&self, e: &Entity, type_name: Arc<str>) -> bool {
+        if (!self.isAlive(e)) {
+            return false;
+        }
+        match self.added_ticks[(e.id) as usize].clone().get(&*type_name).cloned() {
+            Some(t) => {
+                (t == self.tick)
+            }
+            None => {
+                false
+            }
+        }
+    }
+
+    fn isChanged(&self, e: &Entity, type_name: Arc<str>) -> bool {
+        if (!self.isAlive(e)) {
+            return false;
+        }
+        match self.changed_ticks[(e.id) as usize].clone().get(&*type_name).cloned() {
+            Some(t) => {
+                (t == self.tick)
+            }
+            None => {
+                false
+            }
+        }
+    }
+
+    pub fn queryEntities(&self, with_types: &Vec<Arc<str>>, without_types: &Vec<Arc<str>>) -> Vec<Entity> {
+        let mut result: Vec<Entity> = vec![];
+        let mut i: isize = 0;
+        while (i < self.alive.len() as isize) {
+            if self.alive[(i) as usize].clone() {
+                let mut ok: bool = true;
+                for t in with_types.iter().cloned() {
+                    if ((!self.components[(i) as usize].clone().contains_key(&*t)) && (!self.actor_components[(i) as usize].clone().contains_key(&*t))) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if ok {
+                    for t in without_types.iter().cloned() {
+                        if (self.components[(i) as usize].clone().contains_key(&*t) || self.actor_components[(i) as usize].clone().contains_key(&*t)) {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+                if ok {
+                    result.push(Entity { id: i, generation: self.generations[(i) as usize].clone() });
+                }
+            }
+            i = i.wrapping_add((1 as isize));
+        }
+        result
+    }
+
+    pub fn insertResource(&mut self, name: Arc<str>, res: Arc<dyn Resource>) -> () {
+        self.resources.insert(name.clone(), res.clone());
+    }
+
+    pub fn getResource(&self, name: Arc<str>) -> Option<Arc<dyn Resource>> {
+        self.resources.get(&*name).cloned()
+    }
+
+    fn hasResource(&self, name: Arc<str>) -> bool {
+        self.resources.contains_key(&*name)
+    }
+
+    pub fn advanceTick(&mut self) -> () {
+        self.tick += 1;
+    }
+
+    fn entityCount(&self) -> isize {
+        let mut count: isize = 0;
+        for a in self.alive.iter().cloned() {
+            if a {
+                count = count.wrapping_add((1 as isize));
+            }
+        }
+        count
+    }
+
+    pub fn startingAt(first_id: isize) -> World {
+        let mut w: World = World { next_id: 0, tick: 1, generations: vec![], alive: vec![], components: vec![], actor_components: vec![], added_ticks: vec![], changed_ticks: vec![], resources: HashMap::new(), free_ids: vec![], pending_free_ids: vec![] };
+        let mut i: isize = 0;
+        while (i < first_id) {
+            w.next_id += 1;
+            w.generations.push(0);
+            w.alive.push(false);
+            w.components.push(HashMap::new());
+            w.actor_components.push(HashMap::new());
+            w.added_ticks.push(HashMap::new());
+            w.changed_ticks.push(HashMap::new());
+            i = i.wrapping_add((1 as isize));
+        }
+        w.clone()
+    }
+
+}
+
+
+// ─── module: ecs ───
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct On<E> {
+    pub event: E,
+}
+
+impl<E: Clone + std::fmt::Debug> std::fmt::Display for On<E> {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
+impl<E: Clone> On<E> {
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -3811,6 +4103,31 @@ impl Framebuffer {
         self.pixels[(idx) as usize].clone()
     }
 
+    fn blit(&mut self, x: isize, y: isize, w: isize, h: isize, src: &Vec<usize>) -> () {
+        self.ensureSize();
+        if (((w <= 0) || (h <= 0)) || ((src.len() as isize) < w.wrapping_mul(h))) {
+            return;
+        }
+        let mut sy: isize = 0;
+        while (sy < h) {
+            let dy = y.wrapping_add(sy);
+            if ((dy >= 0) && (dy < self.height)) {
+                let mut sx: isize = 0;
+                while (sx < w) {
+                    let dx = x.wrapping_add(sx);
+                    if ((dx >= 0) && (dx < self.width)) {
+                        let p = src[(sy.wrapping_mul(w).wrapping_add(sx)) as usize].clone();
+                        if ((p >> 24) != 0) {
+                            self.pixels[(((dy * self.width) + dx)) as usize] = (p as u32);
+                        }
+                    }
+                    sx = sx.wrapping_add((1 as isize));
+                }
+            }
+            sy = sy.wrapping_add((1 as isize));
+        }
+    }
+
     fn glyph5x7(&self, ch: Arc<str>) -> Vec<isize> {
         match &*ch {
             "0" => {
@@ -4002,203 +4319,6 @@ impl BoringAnyCast for Framebuffer {
 }
 
 #[derive(Clone)]
-pub struct World {
-    next_id: /* var */ isize,
-    tick: /* var */ isize,
-    generations: /* var */ Vec<isize>,
-    alive: /* var */ Vec<bool>,
-    components: /* var */ Vec<HashMap<Arc<str>, Arc<dyn Component>>>,
-    added_ticks: /* var */ Vec<HashMap<Arc<str>, isize>>,
-    changed_ticks: /* var */ Vec<HashMap<Arc<str>, isize>>,
-    resources: /* var */ HashMap<Arc<str>, Arc<dyn Resource>>,
-    free_ids: /* var */ Vec<isize>,
-}
-
-impl World {
-    pub fn new() -> Self {
-        World {
-            next_id: 0,
-            tick: 1,
-            generations: vec![],
-            alive: vec![],
-            components: vec![],
-            added_ticks: vec![],
-            changed_ticks: vec![],
-            resources: HashMap::new(),
-            free_ids: vec![],
-        }
-    }
-
-    pub fn spawnEmpty(&mut self) -> Entity {
-        if (!self.free_ids.is_empty()) {
-            let idx = self.free_ids[((self.free_ids.len() as isize - 1)) as usize].clone();
-            self.free_ids = self.free_ids[(0) as usize..((self.free_ids.len() as isize - 1)) as usize].iter().cloned().collect::<Vec<_>>();
-            let r#gen = self.generations[(idx) as usize].clone();
-            self.alive[(idx) as usize] = true;
-            self.components[(idx) as usize] = HashMap::new();
-            self.added_ticks[(idx) as usize] = HashMap::new();
-            self.changed_ticks[(idx) as usize] = HashMap::new();
-            return Entity { id: idx, generation: r#gen };
-        }
-        let idx = self.next_id;
-        self.next_id += 1;
-        self.generations.push(0);
-        self.alive.push(true);
-        self.components.push(HashMap::new());
-        self.added_ticks.push(HashMap::new());
-        self.changed_ticks.push(HashMap::new());
-        Entity { id: idx, generation: 0 }
-    }
-
-    pub fn isAlive(&self, e: &Entity) -> bool {
-        if ((e.id < 0) || (e.id >= self.alive.len() as isize)) {
-            return false;
-        }
-        (self.alive[(e.id) as usize].clone() && (self.generations[(e.id) as usize].clone() == e.generation))
-    }
-
-    pub fn despawn(&mut self, e: &Entity) -> () {
-        if (!self.isAlive(e)) {
-            return;
-        }
-        self.alive[(e.id) as usize] = false;
-        self.generations[(e.id) as usize] += 1;
-        self.components[(e.id) as usize] = HashMap::new();
-        self.added_ticks[(e.id) as usize] = HashMap::new();
-        self.changed_ticks[(e.id) as usize] = HashMap::new();
-        self.free_ids.push(e.id);
-    }
-
-    pub fn insertComponent(&mut self, e: &Entity, type_name: Arc<str>, comp: Arc<dyn Component>) -> () {
-        if (!self.isAlive(e)) {
-            return;
-        }
-        let already = self.components[(e.id) as usize].clone().contains_key(&*type_name);
-        self.components[(e.id) as usize].insert(type_name.clone(), comp.clone());
-        if (!already) {
-            self.added_ticks[(e.id) as usize].insert(type_name.clone(), self.tick);
-        }
-        self.changed_ticks[(e.id) as usize].insert(type_name.clone(), self.tick);
-    }
-
-    fn removeComponent(&mut self, e: &Entity, type_name: Arc<str>) -> () {
-        if (!self.isAlive(e)) {
-            return;
-        }
-        self.components[(e.id) as usize].clone().remove(&*type_name);
-        self.added_ticks[(e.id) as usize].clone().remove(&*type_name);
-        self.changed_ticks[(e.id) as usize].clone().remove(&*type_name);
-    }
-
-    fn hasComponent(&self, e: &Entity, type_name: Arc<str>) -> bool {
-        if (!self.isAlive(e)) {
-            return false;
-        }
-        self.components[(e.id) as usize].clone().contains_key(&*type_name)
-    }
-
-    pub fn getComponent(&self, e: &Entity, type_name: Arc<str>) -> Option<Arc<dyn Component>> {
-        if (!self.isAlive(e)) {
-            return None;
-        }
-        self.components[(e.id) as usize].clone().get(&*type_name).cloned()
-    }
-
-    fn markChanged(&mut self, e: &Entity, type_name: Arc<str>) -> () {
-        if (!self.isAlive(e)) {
-            return;
-        }
-        if self.components[(e.id) as usize].clone().contains_key(&*type_name) {
-            self.changed_ticks[(e.id) as usize].insert(type_name.clone(), self.tick);
-        }
-    }
-
-    fn isAdded(&self, e: &Entity, type_name: Arc<str>) -> bool {
-        if (!self.isAlive(e)) {
-            return false;
-        }
-        match self.added_ticks[(e.id) as usize].clone().get(&*type_name).cloned() {
-            Some(t) => {
-                (t == self.tick)
-            }
-            None => {
-                false
-            }
-        }
-    }
-
-    fn isChanged(&self, e: &Entity, type_name: Arc<str>) -> bool {
-        if (!self.isAlive(e)) {
-            return false;
-        }
-        match self.changed_ticks[(e.id) as usize].clone().get(&*type_name).cloned() {
-            Some(t) => {
-                (t == self.tick)
-            }
-            None => {
-                false
-            }
-        }
-    }
-
-    pub fn queryEntities(&self, with_types: &Vec<Arc<str>>, without_types: &Vec<Arc<str>>) -> Vec<Entity> {
-        let mut result: Vec<Entity> = vec![];
-        let mut i: isize = 0;
-        while (i < self.alive.len() as isize) {
-            if self.alive[(i) as usize].clone() {
-                let mut ok: bool = true;
-                for t in with_types.iter().cloned() {
-                    if (!self.components[(i) as usize].clone().contains_key(&*t)) {
-                        ok = false;
-                        break;
-                    }
-                }
-                if ok {
-                    for t in without_types.iter().cloned() {
-                        if self.components[(i) as usize].clone().contains_key(&*t) {
-                            ok = false;
-                            break;
-                        }
-                    }
-                }
-                if ok {
-                    result.push(Entity { id: i, generation: self.generations[(i) as usize].clone() });
-                }
-            }
-            i = i.wrapping_add((1 as isize));
-        }
-        result
-    }
-
-    pub fn insertResource(&mut self, name: Arc<str>, res: Arc<dyn Resource>) -> () {
-        self.resources.insert(name.clone(), res.clone());
-    }
-
-    pub fn getResource(&self, name: Arc<str>) -> Option<Arc<dyn Resource>> {
-        self.resources.get(&*name).cloned()
-    }
-
-    fn hasResource(&self, name: Arc<str>) -> bool {
-        self.resources.contains_key(&*name)
-    }
-
-    pub fn advanceTick(&mut self) -> () {
-        self.tick += 1;
-    }
-
-    fn entityCount(&self) -> isize {
-        let mut count: isize = 0;
-        for a in self.alive.iter().cloned() {
-            if a {
-                count = count.wrapping_add((1 as isize));
-            }
-        }
-        count
-    }
-
-}
-
-#[derive(Clone)]
 pub struct PendingInsert {
     pub entity: Entity,
     pub type_name: Arc<str>,
@@ -4252,10 +4372,10 @@ impl Commands {
     }
 
     fn apply(&mut self, world: &mut World) -> () {
-        for ins in self.pending_inserts.iter().cloned() {
+        for ins in self.pending_inserts.iter() {
             world.insertComponent(&ins.entity, ins.type_name.clone(), ins.component.clone());
         }
-        for rem in self.pending_removes.iter().cloned() {
+        for rem in self.pending_removes.iter() {
             world.removeComponent(&rem.entity, rem.type_name.clone());
         }
         for e in self.pending_despawns.iter().cloned() {
@@ -4293,7 +4413,7 @@ pub struct App {
 impl App {
     pub fn new() -> Self {
         App {
-            world: World { next_id: 0, tick: 1, generations: vec![], alive: vec![], components: vec![], added_ticks: vec![], changed_ticks: vec![], resources: HashMap::new(), free_ids: vec![] },
+            world: World { next_id: 0, tick: 1, generations: vec![], alive: vec![], components: vec![], actor_components: vec![], added_ticks: vec![], changed_ticks: vec![], resources: HashMap::new(), free_ids: vec![], pending_free_ids: vec![] },
             startup_ran: false,
             max_frames: 1,
         }
